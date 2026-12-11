@@ -577,6 +577,40 @@ function pt_spa_api( $ep ) {
 		pt_spa_json( array( 'ok' => true ) + $tes );
 	}
 
+	/* Administrator: daftar akun dan akses dosen SPA (peran tambahan, peran lama tetap). */
+	if ( 'pengguna' === $ep && 'GET' === $met ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			pt_spa_json( array( 'error' => 'Khusus administrator.' ), 403 );
+		}
+		$list = array();
+		foreach ( get_users( array( 'orderby' => 'display_name', 'number' => 500 ) ) as $u ) {
+			$list[] = array(
+				'login' => $u->user_login,
+				'nama'  => $u->display_name,
+				'peran' => implode( ', ', array_map( function ( $r ) { $o = get_role( $r ); return $o ? translate_user_role( wp_roles()->role_names[ $r ] ) : $r; }, (array) $u->roles ) ),
+				'spa'   => in_array( 'spa_dosen', (array) $u->roles, true ),
+				'admin' => user_can( $u, 'manage_options' ),
+			);
+		}
+		pt_spa_json( array( 'users' => $list ) );
+	}
+	if ( 'akses' === $ep && 'POST' === $met ) {
+		if ( ! current_user_can( 'manage_options' ) || ! pt_spa_nonce_ok() ) {
+			pt_spa_json( array( 'error' => 'Khusus administrator.' ), 403 );
+		}
+		$in = json_decode( (string) file_get_contents( 'php://input' ), true );
+		$u  = get_user_by( 'login', isset( $in['login'] ) ? sanitize_user( (string) $in['login'] ) : '' );
+		if ( ! $u ) {
+			pt_spa_json( array( 'error' => 'Akun tidak ditemukan.' ), 404 );
+		}
+		if ( ! empty( $in['aktif'] ) ) {
+			$u->add_role( 'spa_dosen' );
+		} else {
+			$u->remove_role( 'spa_dosen' );
+		}
+		pt_spa_json( array( 'ok' => true, 'login' => $u->user_login, 'spa' => in_array( 'spa_dosen', (array) get_userdata( $u->ID )->roles, true ) ) );
+	}
+
 	/* Administrator: pasang index.html dari unggahan. */
 	if ( 'pasang' === $ep && 'POST' === $met ) {
 		if ( ! current_user_can( 'manage_options' ) || ! pt_spa_nonce_ok() ) {

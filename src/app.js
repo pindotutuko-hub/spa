@@ -299,6 +299,18 @@ $('drvSave').onclick=async e=>{
 };
 $('drvTest').onclick=()=>{$('drvSave').dataset.uji='1';$('drvSave').click();$('drvSave').dataset.uji=''};
 
+/* ---------- akses dosen (admin) ---------- */
+async function renderAkses(){
+  if(!(CFG&&CFG.admin))return;
+  try{const j=await api('pengguna');
+    $('aksesT').innerHTML='<thead><tr><th>Akun</th><th>Nama</th><th>Peran saat ini</th><th>Akses penilaian SPA</th></tr></thead><tbody>'+j.users.map(u=>`<tr><td>${esc(u.login)}</td><td>${esc(u.nama)}</td><td>${esc(u.peran)}</td><td>${u.admin?'administrator (otomatis)':`<label><input type="checkbox" data-akses="${esc(u.login)}"${u.spa?' checked':''}> boleh menilai</label>`}</td></tr>`).join('')+'</tbody>'}
+  catch(e){$('aksesMsg').textContent=e.error||'Gagal memuat daftar akun.'}
+}
+$('aksesT').onchange=async e=>{const l=e.target.dataset.akses;if(!l)return;e.target.disabled=true;
+  try{const j=await api('akses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:l,aktif:e.target.checked})});e.target.checked=j.spa;$('aksesMsg').textContent=`${l}: akses penilaian ${j.spa?'diberikan':'dicabut'}.`}
+  catch(err){e.target.checked=!e.target.checked;$('aksesMsg').textContent=err.error||'Gagal.'}
+  e.target.disabled=false};
+
 /* ---------- tab & peran ---------- */
 function show(v){document.querySelectorAll('nav button[data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(v==='rekap')renderRekap();try{history.replaceState(null,'','#'+v)}catch{}}
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.v)show(e.target.dataset.v)};
@@ -314,7 +326,7 @@ function akun(){
   akun();$('versi').textContent=VERSI;
   if(!DOSEN_MODE){document.querySelectorAll('[data-dosen]').forEach(b=>b.hidden=true);show('unggah')}
   else{const h=(location.hash||'').slice(1);show(['unggah','nilai','rekap','atur','panduan'].includes(h)?h:'nilai')}
-  if(!(CFG&&CFG.admin))$('drvCard').hidden=true;
+  if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true}else renderAkses();
   $('spa').value=S.spa;fillKelas();uFillKelas();showAsp();renderKode();
   if(!CFG){records=LS.get('spa-records',{});aspekCfg=LS.get('spa-aspek',{});kodeCfg=LS.get('spa-kode',{});$('storeInfo').textContent='Mode coba: data hanya tersimpan di peramban ini.';renderAsp();renderRekap();return}
   if(DOSEN_MODE){
