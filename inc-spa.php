@@ -238,8 +238,8 @@ function pt_spa_api( $ep ) {
 				'rev'   => $p['rev'],
 				'at'    => $p['at'],
 				'by'    => $p['by'],
-				'data'  => $p['data'],
-				'karya' => $k['data'],
+				'data'  => array( 'penilaian' => (object) ( isset( $p['data']['penilaian'] ) ? $p['data']['penilaian'] : array() ), 'config' => (object) ( isset( $p['data']['config'] ) ? $p['data']['config'] : array() ) ),
+				'karya' => (object) $k['data'],
 				'drive' => array( 'aktif' => ! empty( $c['url'] ) && ! empty( $c['secret'] ), 'root' => isset( $c['root'] ) ? $c['root'] : '' ),
 			)
 		);
@@ -277,7 +277,8 @@ function pt_spa_api( $ep ) {
 		);
 		if ( is_wp_error( $res ) ) {
 			if ( 'conflict' === $res->get_error_code() ) {
-				$cur = pt_spa_read( 'penilaian' );
+				$cur         = pt_spa_read( 'penilaian' );
+				$cur['data'] = array( 'penilaian' => (object) ( isset( $cur['data']['penilaian'] ) ? $cur['data']['penilaian'] : array() ), 'config' => (object) ( isset( $cur['data']['config'] ) ? $cur['data']['config'] : array() ) );
 				pt_spa_json( array( 'error' => 'conflict', 'current' => $cur ), 409 );
 			}
 			pt_spa_json( array( 'error' => $res->get_error_message() ), 500 );
@@ -527,7 +528,7 @@ function pt_spa_api( $ep ) {
 				wp_get_current_user()->display_name
 			);
 		}
-		pt_spa_json( array( 'ok' => true, 'tersalin' => count( $done ), 'gagal' => $fail, 'sisa' => $sisa, 'karya' => pt_spa_read( 'karya' )['data'] ) );
+		pt_spa_json( array( 'ok' => true, 'tersalin' => count( $done ), 'gagal' => $fail, 'sisa' => $sisa, 'karya' => (object) pt_spa_read( 'karya' )['data'] ) );
 	}
 
 	/* Dosen: simpan lembar rekap penilaian ke folder mahasiswa di Drive. */

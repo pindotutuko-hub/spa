@@ -9,6 +9,7 @@ const S={spa:'II',kelas:'',scores:Array(15).fill(0),open:0,aspekSnap:null};
 const kKey=(spa,nim)=>`${spa}_${String(nim||'').replace(/[^0-9A-Za-z]/g,'')}`;
 const curK=()=>karya[kKey(S.spa,$('nim').value)];
 const hasKarya=i=>((curK()?.files?.[i])||[]).length>0;
+const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const isImg=f=>/^image\//.test(f.type||'');
 const fmtB=b=>b>1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
 
@@ -115,9 +116,9 @@ async function pushAll(tries=2){
   try{const j=await api('save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev,data:payload()})});rev=j.rev;$('storeInfo').textContent=`Tersimpan di server pindotutuko.id · revisi ${rev}.`;return'server'}
   catch(e){
     if(e.status===409&&e.current&&tries>1){ // gabungkan perubahan dosen lain lalu coba lagi
-      const cur=e.current.data||{},base={...(cur.penilaian||{})};rev=e.current.rev;
+      const cur=obj(e.current.data),base={...obj(cur.penilaian)};rev=e.current.rev;
       pendingIds.forEach(id=>{if(records[id])base[id]=records[id];else delete base[id]});records=base;
-      aspekCfg={...(cur.config?.aspek||{}),...aspekCfg};kodeCfg={...(cur.config?.kode||{}),...kodeCfg};
+      aspekCfg={...obj(obj(cur.config).aspek),...aspekCfg};kodeCfg={...obj(obj(cur.config).kode),...kodeCfg};
       return pushAll(tries-1);
     }
     throw e;
@@ -175,7 +176,7 @@ $('copyDrive').onclick=async e=>{
   const b=e.target;if(!CFG){$('copyMsg').textContent='Mode coba: tidak ada server.';return}
   b.disabled=true;$('copyMsg').textContent='Mengirim berkas yang belum ada di Drive…';
   const label={};ROMAN.forEach(r=>{label[r]={...aspek(r)}});
-  try{let tot=0,gag=[],sisa=0;do{const j=await api('sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({label})});karya=j.karya||karya;tot+=j.tersalin;gag=j.gagal||[];sisa=j.sisa;if(gag.length)break}while(sisa>0);
+  try{let tot=0,gag=[],sisa=0;do{const j=await api('sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({label})});karya=obj(j.karya||karya);tot+=j.tersalin;gag=j.gagal||[];sisa=j.sisa;if(gag.length)break}while(sisa>0);
     $('copyMsg').textContent=`${tot} berkas terkirim ke Drive prodi.`+(gag.length?` Gagal: ${gag.slice(0,3).join('; ')}`:'')+(sisa?` ${sisa} berkas menunggu.`:'');renderAsp()}
   catch(err){$('copyMsg').textContent=err.error||'Gagal.'}
   b.disabled=false;
@@ -216,7 +217,7 @@ function renderRekap(){
 /* Mahasiswa yang sudah mengunggah tetapi belum dinilai. */
 function renderBelum(){
   const sudah=new Set(Object.values(records).map(r=>kKey(r.spa,r.nim)));
-  const bl=Object.values(karya).filter(k=>!sudah.has(kKey(k.spa,k.nim))&&(!$('fSpa').value||k.spa===$('fSpa').value)).sort((a,b)=>(a.spa+a.nim).localeCompare(b.spa+b.nim));
+  const bl=Object.values(karya).filter(k=>Object.values(obj(k.files)).some(a=>(a||[]).length)&&!sudah.has(kKey(k.spa,k.nim))&&(!$('fSpa').value||k.spa===$('fSpa').value)).sort((a,b)=>(a.spa+a.nim).localeCompare(b.spa+b.nim));
   $('belumT').innerHTML=bl.length?'<p class="hint" style="margin:0 0 6px">Sudah mengunggah karya, belum dinilai:</p>'+bl.map(k=>`<button class="chip" data-nilai="${esc(k.spa)}|${esc(k.kelas||'')}|${esc(k.nim)}">SPA ${esc(k.spa)}-${esc(k.kelas||'?')} · ${esc(k.nim)} ${esc(k.nama||'')}</button>`).join(' '):'';
 }
 $('belumT').onclick=e=>{const v=e.target.dataset.nilai;if(!v)return;const[sp,kl,nim]=v.split('|');S.spa=sp;$('spa').value=sp;fillKelas();if(kl&&[...$('kelas').options].some(o=>o.value===kl)){S.kelas=kl;$('kelas').value=kl;fillMhs()}$('mhs').value=nim;pickMhs();show('nilai')};
@@ -317,7 +318,7 @@ function akun(){
   $('spa').value=S.spa;fillKelas();uFillKelas();showAsp();renderKode();
   if(!CFG){records=LS.get('spa-records',{});aspekCfg=LS.get('spa-aspek',{});kodeCfg=LS.get('spa-kode',{});$('storeInfo').textContent='Mode coba: data hanya tersimpan di peramban ini.';renderAsp();renderRekap();return}
   if(DOSEN_MODE){
-    try{const j=await api('data');rev=j.rev;records=j.data?.penilaian||{};aspekCfg=j.data?.config?.aspek||{};kodeCfg=j.data?.config?.kode||{};karya=j.karya||{};driveInfo=j.drive||driveInfo;
+    try{const j=await api('data');rev=j.rev;const dt=obj(j.data),cf=obj(dt.config);records=obj(dt.penilaian);aspekCfg=obj(cf.aspek);kodeCfg=obj(cf.kode);karya=obj(j.karya);driveInfo=j.drive||driveInfo;
       $('storeInfo').textContent=`Data server pindotutuko.id · revisi ${rev}${j.at?' · '+new Date(j.at).toLocaleString('id-ID'):''}${j.by?' oleh '+j.by:''}. Drive prodi: ${driveInfo.aktif?'tersambung':'belum diatur'}.`;
       showAsp();renderKode();renderAsp();renderRekap();renderU();}
     catch(e){$('storeInfo').textContent='Gagal memuat data server: '+(e.error||'');msg('Gagal memuat data server: '+(e.error||''),1)}

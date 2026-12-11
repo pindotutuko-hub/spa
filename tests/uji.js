@@ -10,7 +10,7 @@ function server(){ // backend tiruan sesuai inc-spa.php
     const J=(o,c=200)=>({ok:c<300,status:c,json:async()=>o});
     const p=k=>u.searchParams.get(k)??(opt.body&&opt.body.get?opt.body.get(k):null);
     const kodeOk=()=>opt.headers&&opt.headers['X-PT-Nonce']||(st.pen.config.kode[p('spa')+'-'+p('kelas')]===p('kode'));
-    if(ep==='data')return J({rev:st.rev,data:st.pen,karya:st.karya,drive:{aktif:true}});
+    if(ep==='data')return J({rev:st.rev,data:st.kosong?{penilaian:[],config:[]}:st.pen,karya:st.kosong?[]:st.karya,drive:{aktif:true}});
     if(ep==='save'){const b=JSON.parse(opt.body);if(b.rev!==st.rev)return J({error:'conflict',current:{rev:st.rev,data:st.pen}},409);st.pen=b.data;st.rev++;return J({ok:true,rev:st.rev})}
     if(ep==='karya'){if(!kodeOk())return J({error:'Kode unggah kelas salah'},403);return J({karya:st.karya[p('spa')+'_'+p('nim')]||null})}
     if(ep==='unggah'){if(!kodeOk())return J({error:'Kode salah'},403);const k=p('spa')+'_'+p('nim');const r=st.karya[k]||{spa:p('spa'),kelas:p('kelas'),nim:p('nim'),nama:p('nama'),files:{}};const a=p('aspek');(r.files[a]=r.files[a]||[]).push({id:'f'+Math.random().toString(36).slice(2,8),name:opt.body.get('file').name,type:'image/png',ext:'png',drive:'https://drive.google.com/file/d/x/view'});st.karya[k]=r;return J({ok:true,file:r.files[a].slice(-1)[0],karya:r})}
@@ -72,5 +72,10 @@ const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:tr
   cek(srv.st.rev===6&&srv.st.pen.penilaian['X_1_Y']&&Object.keys(srv.st.pen.penilaian).length===2,'konflik digabung tanpa kehilangan data');
   d.querySelector('[data-v=rekap]').click();
   cek(/1\/15/.test(d.getElementById('rekapT').textContent),'rekap menampilkan karya 1/15');
+  // 4. data server kosong ([]) tidak boleh menelan penilaian pertama
+  const s2=server();s2.st.kosong=true;s2.st.pen={penilaian:{},config:{kode:{}}};
+  ({w,d,errs}=await buka({api:'https://pindotutuko.id/khusus/spa/api/',dosen:true,edit:true,nonce:'n',user:'X',login:'/l',logout:'/o',home:'/',maxup:1e7},s2));await wait(50);
+  ch(w,d.getElementById('mhs'),'23043000003');await wait(50);d.getElementById('save').click();await wait(80);
+  cek(Object.keys(s2.st.pen.penilaian).length===1,'penilaian pertama tersimpan walau server mengirim []');
   console.log(gagal?`\n${gagal} uji gagal`:'\nSemua uji lulus');process.exit(gagal?1:0);
 })();
