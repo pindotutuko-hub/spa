@@ -10,6 +10,7 @@ function server(){ // backend tiruan sesuai inc-spa.php
     const J=(o,c=200)=>({ok:c<300,status:c,json:async()=>o});
     const p=k=>u.searchParams.get(k)??(opt.body&&opt.body.get?opt.body.get(k):null);
     const kodeOk=()=>opt.headers&&opt.headers['X-PT-Nonce']||(st.pen.config.kode[p('spa')+'-'+p('kelas')]===p('kode'));
+    if(ep==='progres'){const o={};['I','II','III','IV','V','VI'].forEach(r=>o[r]={showcase:{mhs:0,aspek:0,berkas:0},akhir:{mhs:0,aspek:0,berkas:0}});Object.values(st.karya).forEach(k=>{const n=Object.values(k.files).reduce((a,x)=>a+x.length,0);if(n){o[k.spa][k.tahap==='akhir'?'akhir':'showcase'].mhs++}});return J({periode:'20261',data:o})}
     if(ep==='roster'){const c=st.pen.config||{},ak=c.aktif||'20261';return J({aktif:ak,periode:c.periode&&c.periode[ak]?c.periode[ak]:null})}
     if(ep==='data')return J({rev:st.rev,data:st.kosong?{penilaian:[],config:[]}:st.pen,karya:st.kosong?[]:st.karya,drive:{aktif:true}});
     if(ep==='save'){const b=JSON.parse(opt.body);if(b.rev!==st.rev)return J({error:'conflict',current:{rev:st.rev,data:st.pen}},409);st.pen=b.data;st.rev++;return J({ok:true,rev:st.rev})}
@@ -56,7 +57,9 @@ const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:tr
   await srv.fetch('https://pindotutuko.id/spa/api/unggah',{method:'POST',body:fd});
   ch(w,d.getElementById('uKode'),'ABC123');await wait(50);
   cek(/1\/14/.test(d.getElementById('uCount').textContent),'hitungan karya 1/14 ('+d.getElementById('uCount').textContent+')');
-  cek(d.querySelector('#uList img')&&/api\/berkas\?periode=20261&spa=II&nim=23043000003/.test(d.querySelector('#uList img').src),'thumbnail dari api/berkas');
+  cek(d.querySelector('#uList img')&&/api\/berkas\?periode=20261&tahap=showcase&spa=II&nim=23043000003/.test(d.querySelector('#uList img').src),'thumbnail dari api/berkas');
+  await wait(200);cek(/1\/28 mhs · 4%/.test(d.getElementById('prog').textContent),'grafik progres SPA II: 1/28 mahasiswa ('+(d.getElementById('prog').textContent.match(/SPA II[^S]*/)||[''])[0]+')');
+  cek(d.querySelectorAll('#prog .pr').length===6,'grafik progres untuk 6 SPA');
   // 3. dosen
   ({w,d,errs}=await buka({api:'https://pindotutuko.id/spa/api/',dosen:true,edit:true,admin:true,nonce:'n1',user:'Pindo',login:'/l',logout:'/o',home:'/',maxup:26214400},srv));
   await wait(50);
@@ -106,5 +109,19 @@ const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:tr
   ch(w,d.getElementById('uSpa'),'I');await wait(30);
   cek(/Genap 2026\/2027/.test(d.getElementById('uPer').textContent)&&[...d.getElementById('uMhs').options].some(o=>o.value==='25043000998'),'halaman mahasiswa memakai periode aktif dari server');
   cek(!errs.length,'periode tanpa error '+errs.join(';'));
+  // 6. showcase vs penilaian akhir
+  const s4=server();
+  ({w,d,errs}=await buka({api:'https://pindotutuko.id/spa/api/',dosen:true,edit:true,admin:true,nonce:'n',user:'X',login:'/l',logout:'/o',home:'/',maxup:1e7},s4));await wait(50);
+  cek(d.querySelector('#tahap option[value=akhir]').disabled&&/belum dibuka/.test(d.querySelector('#uTahap option[value=akhir]').textContent),'penilaian akhir belum dibuka secara bawaan');
+  cek(/minggu ke-14/.test(d.querySelector('#tahap option[value=showcase]').textContent),'showcase berlabel minggu ke-14');
+  ch(w,d.getElementById('aTahap'),'akhir');d.getElementById('aText').value='Presentasi akhir\nGambar kerja\nMaket akhir\nPortofolio\nPoster';d.getElementById('aSave').click();await wait(60);
+  cek(Array.isArray(s4.st.pen.config.aspek['akhir:II'])===false&&Array.isArray(s4.st.pen.config.aspek['akhir:I']),'aspek penilaian akhir disimpan terpisah (akhir:I)');
+  d.getElementById('akhirBuka').checked=true;d.getElementById('akhirBuka').dispatchEvent(new w.Event('change'));await wait(60);
+  cek(s4.st.pen.config.akhirBuka===true&&!d.querySelector('#tahap option[value=akhir]').disabled,'penilaian akhir dibuka');
+  ch(w,d.getElementById('tahap'),'akhir');ch(w,d.getElementById('spa'),'I');await wait(30);
+  cek(d.querySelectorAll('#aspList .asp').length===5,'penilaian akhir memakai daftar aspeknya sendiri (5)');
+  ch(w,d.getElementById('mhs'),d.getElementById('mhs').options[1].value);await wait(40);d.getElementById('save').click();await wait(80);
+  const k4=Object.keys(s4.st.pen.penilaian);cek(k4.length===1&&k4[0].startsWith('akhir_I_')&&s4.st.pen.penilaian[k4[0]].tahap==='akhir','rekaman penilaian akhir berawalan akhir_');
+  cek(!errs.length,'tahap penilaian tanpa error '+errs.join(';'));
   console.log(gagal?`\n${gagal} uji gagal`:'\nSemua uji lulus');process.exit(gagal?1:0);
 })();

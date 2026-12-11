@@ -18,6 +18,15 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* Halaman mahasiswa (tanpa login dosen): nada hijau zaitun agar berbeda dari halaman dosen yang terakota. */
 :root.mhs{--blue:light-dark(#3d6b4f,#86c9a0);--blue2:light-dark(#e1efe5,#1f3a2a);--top:light-dark(#3d6b4f,#24442f);--paper:light-dark(#f1f6f1,#18201a);--line:light-dark(#cfe0d3,#2c3d31)}
+.prog{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);display:grid;gap:10px;margin-top:10px}
+.pr{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:2px 12px;align-items:center}
+.pr>b{grid-row:span 2;font-size:15px}
+.pb2{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:8px;align-items:center;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pb2 .tr{height:10px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--line) 55%,transparent);position:relative}
+.pb2 .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px}
+.pb2.s1 i{background:var(--s1)}.pb2.s2 i{background:var(--s2)}
+.lg{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:4px}.lg i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.lg .s1{background:light-dark(#257de0,#338ced)}.lg .s2{background:light-dark(#f47230,#e76624)}
 .peran{background:var(--blue2);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
 .peran>div{max-width:1240px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
 .peran b{font-size:17px;color:var(--blue);letter-spacing:.01em}
@@ -59,7 +68,7 @@ nav button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
   <div class="tb">
     <div>
       <h1>Penilaian Studio Perancangan Arsitektur</h1>
-      <p>Showcase SPA I–VI · Program Studi Arsitektur, Fakultas Teknik, Universitas Merdeka Malang</p>
+      <p>Showcase &amp; Penilaian Akhir SPA I–VI · Program Studi Arsitektur, Fakultas Teknik, Universitas Merdeka Malang</p>
     </div>
     <div class="stamp n"><b>FORM.LADS.PSA</b>Semester <span id="stampPer">Gasal 2026/2027</span><span data-dosen><br>Skala Likert 1–10 per aspek</span><div id="akun" class="akun"></div><div class="tema" id="tema" role="group" aria-label="Mode tampilan"><button data-t="auto">Otomatis</button><button data-t="light">Terang</button><button data-t="dark">Gelap</button></div></div>
   </div>
@@ -110,6 +119,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <h2>Identitas peserta</h2>
     <div class="f" style="margin-bottom:12px">
       <label class="l">Periode semester<select id="per"></select></label>
+      <label class="l">Jenis penilaian<select id="tahap"><option value="showcase">Showcase (minggu ke-14)</option><option value="akhir">Penilaian akhir SPA (minggu ke-16, UAS)</option></select></label>
     </div>
     <div class="f">
       <label class="l">Mata kuliah<select id="spa"></select></label>
@@ -234,10 +244,19 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 .dlg .card{max-width:440px;background:var(--bg)}
 </style>
 <section class="view" id="v-unggah" hidden>
+  <div class="sec card" id="progCard">
+    <h2>Progres pengumpulan karya <small id="progPer"></small></h2>
+    <div class="lg" aria-hidden="true"><span><i class="s1"></i>Showcase (minggu ke-14)</span><span><i class="s2"></i>Penilaian akhir SPA (minggu ke-16, UAS)</span></div>
+    <div id="prog" class="prog"></div>
+    <p class="hint" id="progInfo" style="margin-bottom:0"></p>
+  </div>
   <div class="sec card">
     <h2>Unggah karya mahasiswa <small>wajib sebelum dinilai</small></h2>
     <p class="hint" style="margin-top:0">Pilih mata kuliah, kelas, dan nama Anda, lalu isi <b>kode unggah kelas</b> yang diberikan dosen pengampu. Setelah itu unggah gambar karya pada aspek yang sesuai (JPG, PNG, WEBP, atau PDF, maks. 25 MB per berkas; foto besar diperkecil otomatis; satu aspek boleh beberapa berkas). Aspek yang belum ada karyanya tidak bisa dinilai dan dicatat sebagai <b>susulan</b> — unggah kapan saja sebelum batas yang ditentukan dosen.</p>
-    <p class="hint" id="uPer" style="margin:8px 0 0;font-weight:600"></p>
+    <div class="row" style="align-items:flex-end;margin-top:8px">
+      <p class="hint" id="uPer" style="margin:0;font-weight:600;flex:1"></p>
+      <label class="l" style="min-width:220px">Pengumpulan untuk<select id="uTahap"><option value="showcase">Showcase (minggu ke-14)</option><option value="akhir">Penilaian akhir SPA (minggu ke-16, UAS)</option></select></label>
+    </div>
     <div class="f" style="margin-top:12px">
       <label class="l">Mata kuliah<select id="uSpa"></select></label>
       <label class="l">Kelas<select id="uKelas"></select></label>
@@ -257,6 +276,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
     <h2 style="font-size:24px">Rekap penilaian tersimpan</h2>
     <div class="row">
+      <select id="fTahap" aria-label="Filter jenis penilaian" style="width:auto"><option value="">Showcase &amp; akhir</option><option value="showcase">Showcase (minggu ke-14)</option><option value="akhir">Penilaian akhir (minggu ke-16)</option></select>
       <select id="fPer" aria-label="Filter periode semester" style="width:auto"></select>
       <select id="fSpa" aria-label="Filter mata kuliah" style="width:auto"></select>
       <select id="fDosen" aria-label="Filter dosen pengampu" style="width:auto;max-width:280px"></select>
@@ -265,6 +285,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
     </div>
   </div>
   <p class="hint" id="storeInfo"></p>
+  <div class="sec card" style="margin-bottom:14px"><h2 style="font-size:18px">Progres pengumpulan karya <small id="progPer2"></small></h2><div class="lg" aria-hidden="true"><span><i class="s1"></i>Showcase (minggu ke-14)</span><span><i class="s2"></i>Penilaian akhir SPA (minggu ke-16, UAS)</span></div><div id="prog2" class="prog"></div></div>
   <div class="scroll"><table class="t stack" id="rekapT"></table></div>
   <div id="belumT" style="margin-top:16px"></div>
 </section>
@@ -322,8 +343,14 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
     <p class="hint" id="drvMsg"></p>
   </div>
   <div class="sec card">
+    <h2>Penilaian akhir SPA <small>minggu ke-16 (UAS)</small></h2>
+    <p class="hint" style="margin-top:0">Showcase dinilai pada pertemuan minggu ke-14. Penilaian akhir SPA pada minggu ke-16 (UAS) memakai daftar aspeknya sendiri; selama belum dibuka, pilihan ini tampil “belum dibuka” bagi mahasiswa dan dosen.</p>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="akhirBuka"> Buka penilaian akhir SPA</label>
+    <p class="hint" id="akhirMsg"></p>
+  </div>
+  <div class="sec card">
     <h2>Daftar aspek per mata kuliah</h2>
-    <div class="row"><label class="l" style="flex:1">Mata kuliah<select id="aSpa"></select></label></div>
+    <div class="row"><label class="l" style="flex:1">Mata kuliah<select id="aSpa"></select></label><label class="l" style="flex:1">Jenis penilaian<select id="aTahap"><option value="showcase">Showcase (minggu ke-14)</option><option value="akhir">Penilaian akhir SPA (minggu ke-16, UAS)</option></select></label></div>
     <label class="l" style="margin-top:10px">Satu aspek per baris (5–20 baris)<textarea id="aText" style="min-height:360px"></textarea></label>
     <div class="row" style="margin-top:10px">
       <button class="btn" id="aSave">Simpan aspek</button>
@@ -392,6 +419,8 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
     <li>Karya periode baru tersimpan di Google Drive prodi pada folder tersendiri, mis. <span class="n">Penilaian SPA Arsitektur UNMER / Penilaian SPA Genap 2026-2027 / SPA II / NIM - Nama</span>.</li>
   </ol>
   </div>
+  <h2>Showcase dan penilaian akhir SPA</h2>
+  <p>Setiap SPA dinilai dua kali: saat <b>Showcase</b> pada pertemuan minggu ke-14 dan pada <b>penilaian akhir SPA</b> di minggu ke-16 (UAS). Penilaian akhir dibuka dosen di menu Pengaturan setelah daftar aspeknya ditetapkan; sebelum itu pilihannya tampil “belum dibuka”. Mahasiswa memilih “Pengumpulan untuk” sebelum mengunggah; dosen memilih “Jenis penilaian” sebelum menilai. Karya, nilai, dan rekap kedua penilaian disimpan terpisah, dan di Google Drive masuk ke subfolder <span class="n">Showcase</span> atau <span class="n">Akhir SPA</span> di folder tiap mahasiswa. Grafik <b>Progres pengumpulan karya</b> menunjukkan berapa mahasiswa tiap SPA yang sudah mengunggah untuk masing-masing penilaian pada periode aktif.</p>
   <h2>Halaman mahasiswa dan dosen</h2>
   <p>Di bawah menu tertera penanda halaman. Mahasiswa (tanpa login) melihat <b>Form untuk mahasiswa</b> dengan nada hijau zaitun dan hanya menu Unggah karya serta Panduan. Dosen yang login melihat <b>Form untuk dosen</b> dengan nada terakota beserta menu Penilaian, Rekap, dan Pengaturan.</p>
   <h2>Mode tampilan</h2>
@@ -408,6 +437,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.7.0 — 11 Desember 2026.</b> Dua penilaian: <b>Showcase</b> (pertemuan minggu ke-14) dan <b>Penilaian akhir SPA</b> (minggu ke-16, UAS; belum dibuka sampai diaktifkan di Pengaturan, dengan daftar aspek sendiri) (pilihan di Penilaian, Unggah karya, dan Rekap; karya dan nilai disimpan terpisah, folder Drive <span class="n">NIM - Nama/Showcase</span> dan <span class="n">NIM - Nama/Akhir SPA</span>). Grafik progres pengumpulan karya tiap SPA di halaman Unggah karya dan Rekap.</li>
     <li><b>1.6.0 — 11 Desember 2026.</b> Periode semester: daftar kelas, dosen pengampu, dan mahasiswa per periode (menu Pengaturan → Periode semester &amp; dosen pengampu), periode aktif untuk halaman mahasiswa, pilihan periode di Penilaian dan Rekap; penilaian, karya, dan kode unggah dipisah per periode; folder Drive per periode (“Penilaian SPA Gasal 2026-2027”, “Penilaian SPA Genap 2026-2027”, …) di dalam folder induk “Penilaian SPA Arsitektur UNMER”.</li>
     <li><b>1.5.0 — 11 Desember 2026.</b> Ilustrasi gambar arsitektural (lembar sampul, transformasi massa, analisis tapak, diagram hubungan ruang, site plan, layout, denah/tampak/potongan, perspektif, detail, maket) di sisi kanan setiap aspek bawaan (halaman unggah dan penilaian; disembunyikan pada layar sempit).</li>
     <li><b>1.4.4 — 11 Desember 2026.</b> Rentang grup diseimbangkan: A 8–10, B 6–7, C 4–5, D 2–3, E 1.</li>
