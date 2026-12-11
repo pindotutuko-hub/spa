@@ -52,3 +52,6 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const slug=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'X';
 const huruf=n=>{if(n==null)return'';const r=Math.round(n);for(const[a,b,h]of SCALE)if(r>=a&&r<=b)return h;return r>100?'A+':'E'};
+/* Konversi skor Likert 1–10 ke grup nilai A–E: skor × 10 dibaca dengan Panduan Rentang Nilai form (huruf tanpa tanda +/-). */
+const grup=sk=>huruf(sk*10).charAt(0);
+const GRUP=(()=>{const g=[];for(let s=1;s<=10;s++){const h=grup(s),l=g[g.length-1];if(l&&l.h===h)l.b=s;else g.push({h,a:s,b:s})}return g})();

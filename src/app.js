@@ -1,7 +1,7 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.3.0';
+const VERSI='1.4.1';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false};
 const AMIN=5,AMAX=20;
@@ -30,6 +30,7 @@ const qs=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v??'')).join
 $('spa').innerHTML=ROMAN.map(r=>`<option value="${r}">Studio Perancangan Arsitektur ${r}</option>`).join('');
 $('fSpa').innerHTML='<option value="">Semua SPA</option>'+ROMAN.map(r=>`<option value="${r}">SPA ${r}</option>`).join('');
 $('aSpa').innerHTML=ROMAN.map(r=>`<option value="${r}">SPA ${r}</option>`).join('');
+$('grupT').innerHTML='<tr><th>Skor aspek</th><th>Grup nilai</th><th>Setara (skor × 10)</th></tr>'+GRUP.slice().reverse().map(g=>`<tr><td>${g.a===g.b?g.a:g.a+'–'+g.b}</td><td><b>${g.h}</b></td><td>${g.a===g.b?g.a*10:g.a*10+'–'+g.b*10}</td></tr>`).join('');
 $('scaleT').innerHTML=SCALE.map(([a,b,h])=>`<tr data-h="${h}"><td>${a}–${b}</td><td>${h}</td></tr>`).join('');
 const kelasOf=d=>KELAS.filter(k=>k.dosen===d).map(k=>k.spa+'-'+k.kelas).join(', ');
 $('dosenSel').innerHTML='<option value="">— pilih dosen —</option>'+DOSEN.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')+'<option value="_">Dosen lain (ketik)</option>';
@@ -48,13 +49,13 @@ $('kelas').onchange=()=>{S.kelas=$('kelas').value;fillMhs();clearScores()};
 $('mhs').onchange=pickMhs;$('nim').onchange=loadExisting;
 
 /* ---------- aspek & skor ---------- */
-function likert(name,val,off){let h='';for(let i=1;i<=10;i++)h+=`<input type="radio" name="${name}" id="${name}-${i}" value="${i}"${val===i?' checked':''}${off?' disabled':''}><label for="${name}-${i}">${i}</label>`;return `<div class="lk${off?' off':''}" role="radiogroup">${h}</div><div class="sc"><span>Sangat kurang</span><span>Cukup</span><span>Sangat baik</span></div>`}
+function likert(name,val,off){let h='';for(let i=1;i<=10;i++)h+=`<input type="radio" name="${name}" id="${name}-${i}" value="${i}"${val===i?' checked':''}${off?' disabled':''}><label for="${name}-${i}" title="Skor ${i} = grup ${grup(i)}">${i}</label>`;return `<div class="lk${off?' off':''}" role="radiogroup">${h}</div><div class="gr" aria-hidden="true">${GRUP.map(g=>`<span class="g${g.h}${val&&val>=g.a&&val<=g.b?' on':''}" style="grid-column:${g.a}/${g.b+1}">${g.h} <small>${g.a===g.b?g.a:g.a+'–'+g.b}</small></span>`).join('')}</div>`}
 const upRow=key=>`<div class="up"><button class="btn g" data-up="${key}">Unggah karya (dosen)</button></div>`;
 function renderAsp(){
   const list=S.aspekSnap||aspek(S.spa);
   $('aspList').innerHTML=list.map((a,i)=>`<div class="asp"><div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}${ket(a)?`<span class="ak">${esc(ket(a))}</span>`:''}</div><div class="kr" data-karya="${i}"></div>${likert('a'+i,S.scores[i],!hasKarya(i)&&!S.scores[i])}${upRow(i)}</div>`).join('');
   $('openNo').textContent=String(list.length+1).padStart(2,'0');
-  const ow=$('openWrap');ow.querySelectorAll('.lk,.sc,.up,.kr').forEach(e=>e.remove());
+  const ow=$('openWrap');ow.querySelectorAll('.lk,.sc,.gr,.up,.kr').forEach(e=>e.remove());
   ow.insertAdjacentHTML('beforeend','<div class="kr" data-karya="o"></div>'+likert('ao',S.open)+upRow('o'));
   showInfo();renderKarya();calc();
 }
@@ -72,7 +73,7 @@ function renderKarya(){
     el.innerHTML=f.length?thumbs(k,f,i,'',false):(i==='o'||S.scores[+i]?'':`<span class="chip sus">Belum ada karya — susulan</span>`);
   });
 }
-document.addEventListener('change',e=>{const t=e.target;if(t.type!=='radio')return;if(t.name==='ao')S.open=+t.value;else if(/^a\d+$/.test(t.name))S.scores[+t.name.slice(1)]=+t.value;else return;calc()});
+document.addEventListener('change',e=>{const t=e.target;if(t.type!=='radio')return;if(t.name==='ao')S.open=+t.value;else if(/^a\d+$/.test(t.name))S.scores[+t.name.slice(1)]=+t.value;else return;const v=+t.value,gr=t.closest('.lk')?.nextElementSibling;if(gr)gr.querySelectorAll('span').forEach((e,k)=>e.classList.toggle('on',v>=GRUP[k].a&&v<=GRUP[k].b));calc()});
 $('openName').oninput=calc;
 function calc(){
   const f=S.scores.filter(v=>v>0),useOpen=S.open>0&&$('openName').value.trim(),all=useOpen?[...f,S.open]:f;
@@ -334,7 +335,7 @@ function akun(){
 (async()=>{
   try{U.kode=sessionStorage.getItem('spa-kode')||''}catch{}$('uKode').value=U.kode;
   akun();$('versi').textContent=VERSI;
-  if(!DOSEN_MODE){document.querySelectorAll('[data-dosen]').forEach(b=>b.hidden=true);show('unggah')}
+  if(!DOSEN_MODE){document.querySelectorAll('[data-dosen]').forEach(b=>b.hidden=true);document.documentElement.classList.add('mhs');$('peranJ').textContent='Form untuk mahasiswa';$('peranK').textContent='Unggah karya per aspek dengan kode kelas dari dosen pengampu. Penilaian dilakukan dosen di halaman terpisah.';show('unggah')}
   else{const h=(location.hash||'').slice(1);show(['unggah','nilai','rekap','atur','panduan'].includes(h)?h:'nilai')}
   if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true}else renderAkses();
   $('spa').value=S.spa;fillKelas();uFillKelas();showAsp();renderKode();

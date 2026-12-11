@@ -29,6 +29,8 @@ const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:tr
   cek(!errs.length,'mode coba tanpa error '+errs.join(';'));
   cek(d.querySelectorAll('#aspList .asp').length===14,'14 aspek tampil');
   cek(d.querySelectorAll('#aspList .ak').length===14,'penjelasan tampil di bawah 14 aspek');
+  cek([...d.querySelectorAll('#aspList .asp')[0].querySelectorAll('.gr span')].map(e=>e.textContent.replace(/\s+/g,'')).join(',')==='E1–4,D5,C6,B7,A8–10','konversi skor ke grup A–E');
+  cek(d.querySelectorAll('#aspList .asp')[0].querySelectorAll('.gr span').length===5,'pita grup A–E tampil');
   d.querySelector('#tema [data-t=dark]').click();cek(d.documentElement.dataset.theme==='dark','mode gelap terpasang');
   d.querySelector('#tema [data-t=auto]').click();cek(!d.documentElement.dataset.theme,'mode otomatis');
   // 2. mahasiswa (tanpa login)
