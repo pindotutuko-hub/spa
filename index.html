@@ -257,7 +257,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   </div>
   <div class="sec card">
     <h2>Unggah karya mahasiswa <small>wajib sebelum dinilai</small></h2>
-    <p class="hint" style="margin-top:0">Pilih mata kuliah, kelas, dan nama Anda, lalu isi <b>kode unggah kelas</b> yang diberikan dosen pengampu. Setelah itu unggah gambar karya pada aspek yang sesuai (JPG, PNG, WEBP, atau PDF, maks. 10 MB per berkas; foto besar diperkecil otomatis; satu aspek boleh beberapa berkas). Aspek yang belum ada karyanya tidak bisa dinilai dan dicatat sebagai <b>susulan</b> — unggah kapan saja sebelum batas yang ditentukan dosen.</p>
+    <p class="hint" style="margin-top:0">Pilih mata kuliah, kelas, dan nama Anda, lalu isi <b>kode unggah kelas</b> yang diberikan dosen pengampu. Setelah itu unggah gambar karya pada aspek yang sesuai (JPG, PNG, WEBP, atau PDF, maks. <span class="maxTxt">10 MB</span> per berkas; foto besar diperkecil otomatis; satu aspek boleh beberapa berkas). Aspek yang belum ada karyanya tidak bisa dinilai dan dicatat sebagai <b>susulan</b> — unggah kapan saja sebelum batas yang ditentukan dosen.</p>
     <div class="row" style="align-items:flex-end;margin-top:8px">
       <p class="hint" id="uPer" style="margin:0;font-weight:600;flex:1"></p>
       <label class="l" style="min-width:220px">Pengumpulan untuk<select id="uTahap"><option value="showcase">Showcase (minggu ke-14)</option><option value="akhir">Penilaian akhir SPA (minggu ke-16, UAS)</option></select></label>
@@ -335,6 +335,14 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
     <p class="hint" style="margin-top:0">Centang akun WordPress yang boleh menilai. Peran <b>Penilaian SPA — Dosen</b> ditambahkan sebagai peran tambahan; peran lama akun (mis. Mintakat, Monitoring IA) tetap. Akun baru dibuat di WP Admin → Pengguna → Tambah Baru.</p>
     <div class="scroll"><table class="t stack" id="aksesT"></table></div>
     <p class="hint" id="aksesMsg"></p>
+  </div>
+  <div class="sec card" id="batasCard">
+    <h2>Batas ukuran unggah karya <small>khusus administrator</small></h2>
+    <div class="row" style="align-items:flex-end">
+      <label class="l" style="max-width:220px">Maksimal per berkas (MB)<input type="number" id="batasMB" min="1" max="50" step="1" inputmode="numeric"></label>
+      <button class="btn" id="batasSave">Simpan batas</button>
+    </div>
+    <p class="hint" id="batasInfo"></p>
   </div>
   <div class="sec card" id="drvCard">
     <h2>Jembatan Google Drive prodi <small>khusus administrator</small></h2>
@@ -434,7 +442,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <ul>
     <li>Penilaian, kode unggah, dan aspek tersimpan di server pindotutuko.id (di luar folder publik), dengan riwayat 30 revisi terakhir. Bila dua dosen menyimpan bersamaan, perubahan digabung otomatis.</li>
     <li>Berkas karya disimpan di server dan diteruskan ke Google Drive prodi <b>arsitektur@unmer.ac.id</b>: folder induk “Penilaian SPA Arsitektur UNMER”, lalu satu folder per periode semester, per SPA, dan per mahasiswa. Menghapus berkas di aplikasi tidak menghapus salinannya di Drive.</li>
-    <li>Jenis berkas: JPG, PNG, WEBP, PDF; maksimal 10 MB per berkas (atau batas unggah server bila lebih kecil). Foto di atas 4 MB diperkecil otomatis (sisi terpanjang 3000 px, bertahap sampai di bawah 10 MB); PDF di atas 10 MB perlu dikompres dulu sebelum diunggah.</li>
+    <li>Jenis berkas: JPG, PNG, WEBP, PDF; maksimal <span class="maxTxt">10 MB</span> per berkas (bawaan 10 MB; administrator dapat mengubahnya 1–50 MB di Pengaturan, selama batas unggah PHP hosting mengizinkan). Foto besar diperkecil otomatis (sisi terpanjang 3000 px, bertahap sampai di bawah batas); PDF di atas batas perlu dikompres dulu sebelum diunggah.</li>
     <li>Satu dosen pengampu (reviewer) menghasilkan satu catatan per mahasiswa per SPA; menyimpan ulang memperbarui catatan itu.</li>
     <li>Kode unggah hanya mencegah unggahan oleh pihak di luar kelas; mahasiswa sekelas yang tahu kode secara teknis dapat mengunggah atas nama teman. Dosen dapat menghapus berkas yang keliru.</li>
   </ul>
@@ -442,6 +450,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.7.3 — 11 Desember 2026.</b> Batas ukuran unggah karya dapat diatur administrator di Pengaturan (1–50 MB; bawaan 10 MB).</li>
     <li><b>1.7.2 — 11 Desember 2026.</b> Batas unggah karya menjadi 10 MB per berkas; foto besar diperkecil bertahap agar muat.</li>
     <li><b>1.7.1 — 11 Desember 2026.</b> Grafik progres pengumpulan karya juga tampil di menu Penilaian, khusus untuk SPA yang sedang dipilih dan dirinci per kelas (dapat disembunyikan).</li>
     <li><b>1.7.0 — 11 Desember 2026.</b> Dua penilaian: <b>Showcase</b> (pertemuan minggu ke-14) dan <b>Penilaian akhir SPA</b> (minggu ke-16, UAS; belum dibuka sampai diaktifkan di Pengaturan, dengan daftar aspek sendiri) (pilihan di Penilaian, Unggah karya, dan Rekap; karya dan nilai disimpan terpisah, folder Drive <span class="n">NIM - Nama/Showcase</span> dan <span class="n">NIM - Nama/Akhir SPA</span>). Grafik progres pengumpulan karya tiap SPA di halaman Unggah karya dan Rekap.</li>
@@ -640,7 +649,9 @@ const ilus=a=>ILUS[a]||'';
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.7.2';
+const VERSI='1.7.3';
+let MAXUP=(window.PT_SPA&&window.PT_SPA.maxup)||10*1048576;
+const mbTxt=b=>(Math.round(b/1048576*10)/10).toString().replace('.',',')+' MB';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false},perCfg={};
 /* ---------- periode semester ---------- */
@@ -826,19 +837,19 @@ picker.onchange=()=>uploadFiles([...picker.files],upCtx);
 
 /* Perkecil foto besar di peramban sebelum diunggah (sisi terpanjang 3000 px, JPEG 0,85). */
 async function shrink(f){
-  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<4*1048576)return f;
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<Math.min(4*1048576,MAXUP*.9))return f;
   try{const bm=await createImageBitmap(f);let best=f;
-    /* Perkecil bertahap sampai di bawah batas 10 MB: 3000 px/0,85 → 2400 px/0,8 → 1800 px/0,75. */
+    /* Perkecil bertahap sampai di bawah batas unggah: 3000 px/0,85 → 2400 px/0,8 → 1800 px/0,75. */
     for(const[px,q]of[[3000,.85],[2400,.8],[1800,.75]]){const sc=Math.min(1,px/Math.max(bm.width,bm.height));
       const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
       const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<best.size)best=new File([b],f.name.replace(/\.(png|webp|jpe?g)$/i,'')+'.jpg',{type:'image/jpeg'});
-      if(best.size<=9.5*1048576)break}
+      if(best.size<=MAXUP*.95)break}
     return best}catch{return f}
 }
 async function uploadFiles(files,ctx){
   if(!files.length||!ctx)return;
   if(!CFG){ctx.out('Mode coba: unggah hanya berjalan di pindotutuko.id.',1);return}
-  const max=CFG.maxup||10*1048576;let ok=0;
+  const max=MAXUP;let ok=0;
   for(let f of files){
     if(!/\.(jpe?g|png|webp|pdf)$/i.test(f.name)){ctx.out(`${f.name}: jenis berkas harus JPG, PNG, WEBP, atau PDF.`,1);continue}
     f=await shrink(f);
@@ -1036,6 +1047,14 @@ function renderProgSpa(){
   $('prog3').innerHTML=KL.length?KL.map(k=>row('Kelas '+k.kelas,k)).join('')+(KL.length>1?row('Semua kelas',null):''):'<p class="hint">Tidak ada kelas SPA '+R+' pada periode ini.</p>';
 }
 
+/* ---------- batas ukuran unggah (administrator) ---------- */
+function renderBatas(){document.querySelectorAll('.maxTxt').forEach(e=>e.textContent=mbTxt(MAXUP));
+  if(!$('batasMB'))return;$('batasMB').value=(CFG&&CFG.maxmb)||10;
+  $('batasInfo').textContent=CFG&&CFG.maxsrv?`Batas yang berlaku sekarang: ${mbTxt(MAXUP)} per berkas. Batas unggah PHP server hosting: ${mbTxt(CFG.maxsrv)}${CFG.maxsrv<50*1048576?' — batas di atas angka ini tidak akan berlaku sebelum upload_max_filesize dan post_max_size di hosting (cPanel → Select PHP Version → Options) dinaikkan.':'.'}`:''}
+$('batasSave').onclick=async()=>{const mb=Math.round(+$('batasMB').value);if(!(mb>=1&&mb<=50)){$('batasInfo').textContent='Isi angka 1–50 MB.';return}
+  try{const j=await api('batas-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mb})});CFG.maxmb=j.mb;CFG.maxsrv=j.server;MAXUP=j.maxup;renderBatas();$('batasInfo').textContent='Tersimpan. '+$('batasInfo').textContent}
+  catch(e){$('batasInfo').textContent='Gagal: '+(e.error||'')}};
+
 /* ---------- pengaturan periode semester & dosen pengampu ---------- */
 let pDraft=[];
 function pLoad(){const P=$('pPer').value||aktif;pDraft=kelasP(P).map(k=>({...k,mhs:k.mhs.map(m=>[...m])}));$('pLabel').value=perLabel(P);renderPer();renderKode()}
@@ -1102,7 +1121,8 @@ function akun(){
   akun();$('versi').textContent=VERSI;
   if(!DOSEN_MODE){document.querySelectorAll('[data-dosen]').forEach(b=>b.hidden=true);document.documentElement.classList.add('mhs');$('peranJ').textContent='Form untuk mahasiswa';$('peranK').textContent='Unggah karya per aspek dengan kode kelas dari dosen pengampu. Penilaian dilakukan dosen di halaman terpisah.';show('unggah')}
   else{const h=(location.hash||'').slice(1);show(['unggah','nilai','rekap','atur','panduan'].includes(h)?h:'nilai')}
-  if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true}else renderAkses();
+  if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true;$('batasCard').hidden=true}else renderAkses();
+  renderBatas();
   const perInit=()=>{S.per=aktif;U.per=aktif;renderPerOpts();renderDosenOpts();$('spa').value=S.spa;fillKelas();uFillKelas();pLoad();renderProg()};
   perInit();renderTahapOpts();showAsp();
   if(!CFG){const lp=LS.get('spa-periode',{});perCfg=obj(lp.periode);aktif=okPer(lp.aktif)?lp.aktif:PER0;akhirBuka=!!lp.akhirBuka;renderTahapOpts();perInit();records=LS.get('spa-records',{});aspekCfg=LS.get('spa-aspek',{});kodeCfg=LS.get('spa-kode',{});renderKode();$('storeInfo').textContent='Mode coba: data hanya tersimpan di peramban ini.';renderAsp();renderRekap();return}

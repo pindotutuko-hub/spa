@@ -1,7 +1,9 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.7.2';
+const VERSI='1.7.3';
+let MAXUP=(window.PT_SPA&&window.PT_SPA.maxup)||10*1048576;
+const mbTxt=b=>(Math.round(b/1048576*10)/10).toString().replace('.',',')+' MB';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false},perCfg={};
 /* ---------- periode semester ---------- */
@@ -187,19 +189,19 @@ picker.onchange=()=>uploadFiles([...picker.files],upCtx);
 
 /* Perkecil foto besar di peramban sebelum diunggah (sisi terpanjang 3000 px, JPEG 0,85). */
 async function shrink(f){
-  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<4*1048576)return f;
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<Math.min(4*1048576,MAXUP*.9))return f;
   try{const bm=await createImageBitmap(f);let best=f;
-    /* Perkecil bertahap sampai di bawah batas 10 MB: 3000 px/0,85 → 2400 px/0,8 → 1800 px/0,75. */
+    /* Perkecil bertahap sampai di bawah batas unggah: 3000 px/0,85 → 2400 px/0,8 → 1800 px/0,75. */
     for(const[px,q]of[[3000,.85],[2400,.8],[1800,.75]]){const sc=Math.min(1,px/Math.max(bm.width,bm.height));
       const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
       const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<best.size)best=new File([b],f.name.replace(/\.(png|webp|jpe?g)$/i,'')+'.jpg',{type:'image/jpeg'});
-      if(best.size<=9.5*1048576)break}
+      if(best.size<=MAXUP*.95)break}
     return best}catch{return f}
 }
 async function uploadFiles(files,ctx){
   if(!files.length||!ctx)return;
   if(!CFG){ctx.out('Mode coba: unggah hanya berjalan di pindotutuko.id.',1);return}
-  const max=CFG.maxup||10*1048576;let ok=0;
+  const max=MAXUP;let ok=0;
   for(let f of files){
     if(!/\.(jpe?g|png|webp|pdf)$/i.test(f.name)){ctx.out(`${f.name}: jenis berkas harus JPG, PNG, WEBP, atau PDF.`,1);continue}
     f=await shrink(f);
@@ -397,6 +399,14 @@ function renderProgSpa(){
   $('prog3').innerHTML=KL.length?KL.map(k=>row('Kelas '+k.kelas,k)).join('')+(KL.length>1?row('Semua kelas',null):''):'<p class="hint">Tidak ada kelas SPA '+R+' pada periode ini.</p>';
 }
 
+/* ---------- batas ukuran unggah (administrator) ---------- */
+function renderBatas(){document.querySelectorAll('.maxTxt').forEach(e=>e.textContent=mbTxt(MAXUP));
+  if(!$('batasMB'))return;$('batasMB').value=(CFG&&CFG.maxmb)||10;
+  $('batasInfo').textContent=CFG&&CFG.maxsrv?`Batas yang berlaku sekarang: ${mbTxt(MAXUP)} per berkas. Batas unggah PHP server hosting: ${mbTxt(CFG.maxsrv)}${CFG.maxsrv<50*1048576?' — batas di atas angka ini tidak akan berlaku sebelum upload_max_filesize dan post_max_size di hosting (cPanel → Select PHP Version → Options) dinaikkan.':'.'}`:''}
+$('batasSave').onclick=async()=>{const mb=Math.round(+$('batasMB').value);if(!(mb>=1&&mb<=50)){$('batasInfo').textContent='Isi angka 1–50 MB.';return}
+  try{const j=await api('batas-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mb})});CFG.maxmb=j.mb;CFG.maxsrv=j.server;MAXUP=j.maxup;renderBatas();$('batasInfo').textContent='Tersimpan. '+$('batasInfo').textContent}
+  catch(e){$('batasInfo').textContent='Gagal: '+(e.error||'')}};
+
 /* ---------- pengaturan periode semester & dosen pengampu ---------- */
 let pDraft=[];
 function pLoad(){const P=$('pPer').value||aktif;pDraft=kelasP(P).map(k=>({...k,mhs:k.mhs.map(m=>[...m])}));$('pLabel').value=perLabel(P);renderPer();renderKode()}
@@ -463,7 +473,8 @@ function akun(){
   akun();$('versi').textContent=VERSI;
   if(!DOSEN_MODE){document.querySelectorAll('[data-dosen]').forEach(b=>b.hidden=true);document.documentElement.classList.add('mhs');$('peranJ').textContent='Form untuk mahasiswa';$('peranK').textContent='Unggah karya per aspek dengan kode kelas dari dosen pengampu. Penilaian dilakukan dosen di halaman terpisah.';show('unggah')}
   else{const h=(location.hash||'').slice(1);show(['unggah','nilai','rekap','atur','panduan'].includes(h)?h:'nilai')}
-  if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true}else renderAkses();
+  if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true;$('batasCard').hidden=true}else renderAkses();
+  renderBatas();
   const perInit=()=>{S.per=aktif;U.per=aktif;renderPerOpts();renderDosenOpts();$('spa').value=S.spa;fillKelas();uFillKelas();pLoad();renderProg()};
   perInit();renderTahapOpts();showAsp();
   if(!CFG){const lp=LS.get('spa-periode',{});perCfg=obj(lp.periode);aktif=okPer(lp.aktif)?lp.aktif:PER0;akhirBuka=!!lp.akhirBuka;renderTahapOpts();perInit();records=LS.get('spa-records',{});aspekCfg=LS.get('spa-aspek',{});kodeCfg=LS.get('spa-kode',{});renderKode();$('storeInfo').textContent='Mode coba: data hanya tersimpan di peramban ini.';renderAsp();renderRekap();return}

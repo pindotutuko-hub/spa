@@ -21,7 +21,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 define( 'PT_SPA_APP', dirname( untrailingslashit( ABSPATH ), 2 ) . '/khusus-apps/spa' );
 define( 'PT_SPA_DATA', dirname( untrailingslashit( ABSPATH ), 2 ) . '/khusus-data/spa' );
-define( 'PT_SPA_MAXB', 10 * 1024 * 1024 ); /* batas unggah karya 10 MB per berkas (keputusan Kokok) */
+define( 'PT_SPA_MAXB', 50 * 1024 * 1024 ); /* batas tertinggi yang boleh diatur administrator: 50 MB */
+/* Batas unggah karya per berkas (MB) yang diatur administrator; bawaan 10 MB (keputusan Kokok), 1–50 MB. */
+function pt_spa_maxmb() {
+	$m = (int) get_option( 'pt_spa_maxmb', 10 );
+	return max( 1, min( 50, $m ? $m : 10 ) );
+}
+function pt_spa_maxb() {
+	return min( pt_spa_maxmb() * 1024 * 1024, PT_SPA_MAXB );
+}
 /* Periode bawaan (data kelas tertanam di aplikasi). Periode lain disimpan di config.periode dan memakai awalan kunci. */
 define( 'PT_SPA_PER0', '20261' );
 
@@ -429,8 +437,8 @@ function pt_spa_api( $ep ) {
 		}
 		$fl   = $_FILES['file'];
 		$size = (int) $fl['size'];
-		if ( $size <= 0 || $size > PT_SPA_MAXB ) {
-			pt_spa_json( array( 'error' => 'Ukuran berkas maksimal 10 MB.' ), 413 );
+		if ( $size <= 0 || $size > pt_spa_maxb() ) {
+			pt_spa_json( array( 'error' => 'Ukuran berkas maksimal ' . pt_spa_maxmb() . ' MB.' ), 413 );
 		}
 		$orig = sanitize_file_name( basename( (string) $fl['name'] ) );
 		$ext  = strtolower( pathinfo( $orig, PATHINFO_EXTENSION ) );
@@ -659,6 +667,20 @@ function pt_spa_api( $ep ) {
 	}
 
 	/* Administrator: atur jembatan Google Drive. */
+	/* Administrator: batas ukuran unggah karya per berkas (1–50 MB). */
+	if ( 'batas-set' === $ep && 'POST' === $met ) {
+		if ( ! current_user_can( 'manage_options' ) || ! pt_spa_nonce_ok() ) {
+			pt_spa_json( array( 'error' => 'Khusus administrator.' ), 403 );
+		}
+		$in = json_decode( (string) file_get_contents( 'php://input' ), true );
+		$mb = is_array( $in ) && isset( $in['mb'] ) ? (int) $in['mb'] : 0;
+		if ( $mb < 1 || $mb > 50 ) {
+			pt_spa_json( array( 'error' => 'Batas harus 1–50 MB.' ), 400 );
+		}
+		update_option( 'pt_spa_maxmb', $mb, false );
+		pt_spa_json( array( 'ok' => true, 'mb' => pt_spa_maxmb(), 'maxup' => min( pt_spa_maxb(), (int) wp_max_upload_size() ), 'server' => (int) wp_max_upload_size() ) );
+	}
+
 	if ( 'drive-set' === $ep && 'POST' === $met ) {
 		if ( ! current_user_can( 'manage_options' ) || ! pt_spa_nonce_ok() ) {
 			pt_spa_json( array( 'error' => 'Khusus administrator.' ), 403 );
@@ -779,7 +801,9 @@ function pt_spa_index() {
 		'dosen'  => $dosen,
 		'edit'   => $dosen && current_user_can( 'spa_edit' ),
 		'admin'  => current_user_can( 'manage_options' ),
-		'maxup'  => min( PT_SPA_MAXB, (int) wp_max_upload_size() ),
+		'maxup'  => min( pt_spa_maxb(), (int) wp_max_upload_size() ),
+		'maxmb'  => pt_spa_maxmb(),
+		'maxsrv' => (int) wp_max_upload_size(),
 	);
 	$body = (string) file_get_contents( $p );
 	$body = str_replace( '<!--PT_CFG-->', '<script>window.PT_SPA=' . wp_json_encode( $cfg ) . ';</script>', $body );
