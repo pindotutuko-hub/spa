@@ -1,7 +1,7 @@
 # Penilaian Studio Perancangan Arsitektur (SPA I–VI)
 
 Aplikasi penilaian karya Showcase Studio Perancangan Arsitektur, Program Studi Arsitektur UNMER Malang.
-Berjalan di **https://pindotutuko.id/khusus/spa/** (Aplikasi Khusus).
+Berjalan di **https://pindotutuko.id/spa/** (aplikasi mandiri, bukan bagian Aplikasi Khusus; alamat lama /khusus/spa/ dialihkan).
 
 Dibuat oleh Pindo Tutuko.
 
@@ -19,7 +19,7 @@ Daftar kelas, peserta, dan dosen pengampu: form Showcase (Drive) dan SIAKAD Data
 |---|---|
 | `index.html` | Antarmuka hasil rakitan (jangan disunting langsung) |
 | `src/shell.html`, `src/data.js`, `src/app.js` | Sumber antarmuka; rakit dengan `python3 build.py` |
-| `inc-spa.php` | Modul server untuk tema WordPress pindotutuko (rute `/khusus/spa/`, API, peran `spa_dosen`) |
+| `inc-spa.php` | Modul server untuk tema WordPress pindotutuko (rute `/spa/`, API, peran `spa_dosen`) |
 | `gas/Code.gs` | Google Apps Script jembatan Drive (dipasang di akun arsitektur@unmer.ac.id) |
 | `tests/uji.js` | Uji jsdom (mode coba, mahasiswa, dosen, konflik simpan) |
 
@@ -27,7 +27,7 @@ Tanpa server (mis. membuka `index.html` langsung) aplikasi berjalan dalam **mode
 
 ## Pemasangan di pindotutuko.id
 1. Tambahkan `inc-spa.php` ke tema pindotutuko (dimuat dari `functions.php`).
-2. Buka `https://pindotutuko.id/khusus/spa/` sebagai administrator → unggah `index.html` (layar pemasangan muncul otomatis bila belum terpasang; pembaruan berikutnya lewat `api/pasang`).
+2. Buka `https://pindotutuko.id/spa/` sebagai administrator → unggah `index.html` (layar pemasangan muncul otomatis bila belum terpasang; pembaruan berikutnya lewat `api/pasang`).
 3. Data: `~/khusus-data/spa/` (penilaian.json dengan riwayat 30 revisi, karya.json, berkas karya), di luar `public_html`.
 4. Beri akun dosen peran **Penilaian SPA — Dosen** di WP Admin → Pengguna.
 

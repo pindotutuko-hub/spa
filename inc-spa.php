@@ -1,6 +1,6 @@
 <?php
 /**
- * Penilaian Studio Perancangan Arsitektur (SPA I–VI) — /khusus/spa/
+ * Penilaian Studio Perancangan Arsitektur (SPA I–VI) — /spa/ (alamat lama /khusus/spa/ dialihkan)
  * Showcase Prodi Arsitektur UNMER Malang.
  * Antarmuka: ~/khusus-apps/spa/index.html ; data: ~/khusus-data/spa/ (di luar public_html).
  *
@@ -47,7 +47,7 @@ add_filter(
 	'login_redirect',
 	function ( $to, $req, $user ) {
 		if ( $user instanceof WP_User && ! user_can( $user, 'edit_posts' ) && user_can( $user, 'spa_view' ) && ! user_can( $user, 'iamon_view' ) && ! user_can( $user, 'jurnal_view' ) && ! user_can( $user, 'mintakat_view' ) ) {
-			return ( $req && false !== strpos( $req, '/khusus/' ) ) ? $req : home_url( '/khusus/spa/' );
+			return ( $req && ( false !== strpos( $req, '/khusus/' ) || false !== strpos( $req, '/spa/' ) ) ) ? $req : home_url( '/spa/' );
 		}
 		return $to;
 	},
@@ -59,15 +59,20 @@ add_filter(
 add_action( 'init', 'pt_spa_route', 96 );
 function pt_spa_route() {
 	$path = wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH );
-	if ( ! is_string( $path ) || ! preg_match( '#^/khusus/spa(/.*)?$#', $path, $m ) ) {
+	if ( ! is_string( $path ) || ! preg_match( '#^/(khusus/)?spa(/.*)?$#', $path, $m ) ) {
 		return;
 	}
-	$rest = isset( $m[1] ) ? $m[1] : '';
+	$rest = isset( $m[2] ) ? $m[2] : '';
+	if ( ! empty( $m[1] ) ) { /* alamat lama */
+		$q = isset( $_SERVER['QUERY_STRING'] ) && '' !== $_SERVER['QUERY_STRING'] ? '?' . wp_unslash( $_SERVER['QUERY_STRING'] ) : ''; // phpcs:ignore
+		wp_safe_redirect( home_url( '/spa' . ( '' === $rest ? '/' : $rest ) ) . $q, preg_match( '#^/api/#', $rest ) ? 307 : 301 );
+		exit;
+	}
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex, nofollow' );
 	header( 'Cache-Control: no-store, private' );
 	if ( '' === $rest ) {
-		wp_safe_redirect( home_url( '/khusus/spa/' ), 301 );
+		wp_safe_redirect( home_url( '/spa/' ), 301 );
 		exit;
 	}
 	if ( preg_match( '#^/api/(.*)$#', $rest, $a ) ) {
@@ -610,7 +615,7 @@ function pt_spa_index() {
 	if ( ! is_file( $p ) ) {
 		if ( current_user_can( 'manage_options' ) ) {
 			status_header( 200 );
-			echo '<!DOCTYPE html><meta charset="utf-8"><title>Pasang Penilaian SPA</title><body style="font:16px system-ui;max-width:640px;margin:40px auto"><h1>Penilaian SPA belum dipasang</h1><p>Pilih berkas <b>index.html</b> dari repo pindotutuko-hub/spa lalu klik Pasang.</p><form id="f"><input type="file" name="index.html" accept=".html" required> <button>Pasang</button></form><p id="m"></p><script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const fd=new FormData();fd.append("f",e.target[0].files[0],"index.html");const r=await fetch("' . esc_url( home_url( '/khusus/spa/api/pasang' ) ) . '",{method:"POST",headers:{"X-PT-Nonce":"' . esc_js( wp_create_nonce( 'pt_spa' ) ) . '"},body:fd,credentials:"same-origin"});const j=await r.json();document.getElementById("m").textContent=j.ok&&j.files.length?"Terpasang. Muat ulang halaman.":(j.error||"Gagal.")}</script>';
+			echo '<!DOCTYPE html><meta charset="utf-8"><title>Pasang Penilaian SPA</title><body style="font:16px system-ui;max-width:640px;margin:40px auto"><h1>Penilaian SPA belum dipasang</h1><p>Pilih berkas <b>index.html</b> dari repo pindotutuko-hub/spa lalu klik Pasang.</p><form id="f"><input type="file" name="index.html" accept=".html" required> <button>Pasang</button></form><p id="m"></p><script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const fd=new FormData();fd.append("f",e.target[0].files[0],"index.html");const r=await fetch("' . esc_url( home_url( '/spa/api/pasang' ) ) . '",{method:"POST",headers:{"X-PT-Nonce":"' . esc_js( wp_create_nonce( 'pt_spa' ) ) . '"},body:fd,credentials:"same-origin"});const j=await r.json();document.getElementById("m").textContent=j.ok&&j.files.length?"Terpasang. Muat ulang halaman.":(j.error||"Gagal.")}</script>';
 			exit;
 		}
 		status_header( 404 );
@@ -623,11 +628,11 @@ function pt_spa_index() {
 	header( 'X-Content-Type-Options: nosniff' );
 	$dosen = pt_spa_dosen();
 	$cfg   = array(
-		'api'    => home_url( '/khusus/spa/api/' ),
+		'api'    => home_url( '/spa/api/' ),
 		'home'   => home_url( '/' ),
 		'khusus' => home_url( '/khusus/' ),
-		'login'  => wp_login_url( home_url( '/khusus/spa/' ) ),
-		'logout' => wp_logout_url( home_url( '/khusus/spa/' ) ),
+		'login'  => wp_login_url( home_url( '/spa/' ) ),
+		'logout' => wp_logout_url( home_url( '/spa/' ) ),
 		'nonce'  => $dosen ? wp_create_nonce( 'pt_spa' ) : '',
 		'user'   => is_user_logged_in() ? wp_get_current_user()->display_name : '',
 		'dosen'  => $dosen,

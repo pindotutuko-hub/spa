@@ -1,5 +1,5 @@
 /**
- * Jembatan Google Drive — Penilaian SPA (pindotutuko.id/khusus/spa/)
+ * Jembatan Google Drive — Penilaian SPA (pindotutuko.id/spa/)
  * Dipasang di akun Google arsitektur@unmer.ac.id (Apps Script → Deploy → Web app).
  *
  * Menerima berkas karya mahasiswa dari server pindotutuko.id dan menyimpannya ke
