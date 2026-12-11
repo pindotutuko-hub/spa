@@ -330,7 +330,7 @@ function akun(){
   $('spa').value=S.spa;fillKelas();uFillKelas();showAsp();renderKode();
   if(!CFG){records=LS.get('spa-records',{});aspekCfg=LS.get('spa-aspek',{});kodeCfg=LS.get('spa-kode',{});$('storeInfo').textContent='Mode coba: data hanya tersimpan di peramban ini.';renderAsp();renderRekap();return}
   if(DOSEN_MODE){
-    try{const j=await api('data');rev=j.rev;const dt=obj(j.data),cf=obj(dt.config);records=obj(dt.penilaian);aspekCfg=obj(cf.aspek);kodeCfg=obj(cf.kode);karya=obj(j.karya);driveInfo=j.drive||driveInfo;
+    try{const j=await api('data');rev=j.rev;const dt=obj(j.data),cf=obj(dt.config);records=obj(dt.penilaian);aspekCfg=obj(cf.aspek);kodeCfg=obj(cf.kode);karya=obj(j.karya);driveInfo=j.drive||driveInfo;if(CFG.admin){$('drvUrl').value=driveInfo.url||'';$('drvRoot').value=driveInfo.root||'';$('drvMsg').textContent=driveInfo.aktif?'Jembatan Drive aktif.':(driveInfo.url?'URL tersimpan; isi kata rahasia lalu klik “Simpan dan uji koneksi”.':'Belum diatur.')}
       $('storeInfo').textContent=`Data server pindotutuko.id · revisi ${rev}${j.at?' · '+new Date(j.at).toLocaleString('id-ID'):''}${j.by?' oleh '+j.by:''}. Drive prodi: ${driveInfo.aktif?'tersambung':'belum diatur'}.`;
       showAsp();renderKode();renderAsp();renderRekap();renderU();}
     catch(e){$('storeInfo').textContent='Gagal memuat data server: '+(e.error||'');msg('Gagal memuat data server: '+(e.error||''),1)}

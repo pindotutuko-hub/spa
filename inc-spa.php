@@ -245,7 +245,7 @@ function pt_spa_api( $ep ) {
 				'by'    => $p['by'],
 				'data'  => array( 'penilaian' => (object) ( isset( $p['data']['penilaian'] ) ? $p['data']['penilaian'] : array() ), 'config' => (object) ( isset( $p['data']['config'] ) ? $p['data']['config'] : array() ) ),
 				'karya' => (object) $k['data'],
-				'drive' => array( 'aktif' => ! empty( $c['url'] ) && ! empty( $c['secret'] ), 'root' => isset( $c['root'] ) ? $c['root'] : '' ),
+				'drive' => array( 'aktif' => ! empty( $c['url'] ) && ! empty( $c['secret'] ), 'root' => isset( $c['root'] ) ? $c['root'] : '', 'url' => current_user_can( 'manage_options' ) && isset( $c['url'] ) ? $c['url'] : '', 'adaSecret' => ! empty( $c['secret'] ) ),
 			)
 		);
 	}
