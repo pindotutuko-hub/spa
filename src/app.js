@@ -1,7 +1,7 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.7.1';
+const VERSI='1.7.2';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false},perCfg={};
 /* ---------- periode semester ---------- */
@@ -188,15 +188,18 @@ picker.onchange=()=>uploadFiles([...picker.files],upCtx);
 /* Perkecil foto besar di peramban sebelum diunggah (sisi terpanjang 3000 px, JPEG 0,85). */
 async function shrink(f){
   if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<4*1048576)return f;
-  try{const bm=await createImageBitmap(f);const sc=Math.min(1,3000/Math.max(bm.width,bm.height));
-    const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
-    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!b||b.size>=f.size)return f;
-    return new File([b],f.name.replace(/\.(png|webp|jpe?g)$/i,'')+'.jpg',{type:'image/jpeg'});}catch{return f}
+  try{const bm=await createImageBitmap(f);let best=f;
+    /* Perkecil bertahap sampai di bawah batas 10 MB: 3000 px/0,85 → 2400 px/0,8 → 1800 px/0,75. */
+    for(const[px,q]of[[3000,.85],[2400,.8],[1800,.75]]){const sc=Math.min(1,px/Math.max(bm.width,bm.height));
+      const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+      const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<best.size)best=new File([b],f.name.replace(/\.(png|webp|jpe?g)$/i,'')+'.jpg',{type:'image/jpeg'});
+      if(best.size<=9.5*1048576)break}
+    return best}catch{return f}
 }
 async function uploadFiles(files,ctx){
   if(!files.length||!ctx)return;
   if(!CFG){ctx.out('Mode coba: unggah hanya berjalan di pindotutuko.id.',1);return}
-  const max=CFG.maxup||25*1048576;let ok=0;
+  const max=CFG.maxup||10*1048576;let ok=0;
   for(let f of files){
     if(!/\.(jpe?g|png|webp|pdf)$/i.test(f.name)){ctx.out(`${f.name}: jenis berkas harus JPG, PNG, WEBP, atau PDF.`,1);continue}
     f=await shrink(f);

@@ -257,7 +257,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   </div>
   <div class="sec card">
     <h2>Unggah karya mahasiswa <small>wajib sebelum dinilai</small></h2>
-    <p class="hint" style="margin-top:0">Pilih mata kuliah, kelas, dan nama Anda, lalu isi <b>kode unggah kelas</b> yang diberikan dosen pengampu. Setelah itu unggah gambar karya pada aspek yang sesuai (JPG, PNG, WEBP, atau PDF, maks. 25 MB per berkas; foto besar diperkecil otomatis; satu aspek boleh beberapa berkas). Aspek yang belum ada karyanya tidak bisa dinilai dan dicatat sebagai <b>susulan</b> — unggah kapan saja sebelum batas yang ditentukan dosen.</p>
+    <p class="hint" style="margin-top:0">Pilih mata kuliah, kelas, dan nama Anda, lalu isi <b>kode unggah kelas</b> yang diberikan dosen pengampu. Setelah itu unggah gambar karya pada aspek yang sesuai (JPG, PNG, WEBP, atau PDF, maks. 10 MB per berkas; foto besar diperkecil otomatis; satu aspek boleh beberapa berkas). Aspek yang belum ada karyanya tidak bisa dinilai dan dicatat sebagai <b>susulan</b> — unggah kapan saja sebelum batas yang ditentukan dosen.</p>
     <div class="row" style="align-items:flex-end;margin-top:8px">
       <p class="hint" id="uPer" style="margin:0;font-weight:600;flex:1"></p>
       <label class="l" style="min-width:220px">Pengumpulan untuk<select id="uTahap"><option value="showcase">Showcase (minggu ke-14)</option><option value="akhir">Penilaian akhir SPA (minggu ke-16, UAS)</option></select></label>
@@ -434,7 +434,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <ul>
     <li>Penilaian, kode unggah, dan aspek tersimpan di server pindotutuko.id (di luar folder publik), dengan riwayat 30 revisi terakhir. Bila dua dosen menyimpan bersamaan, perubahan digabung otomatis.</li>
     <li>Berkas karya disimpan di server dan diteruskan ke Google Drive prodi <b>arsitektur@unmer.ac.id</b>: folder induk “Penilaian SPA Arsitektur UNMER”, lalu satu folder per periode semester, per SPA, dan per mahasiswa. Menghapus berkas di aplikasi tidak menghapus salinannya di Drive.</li>
-    <li>Jenis berkas: JPG, PNG, WEBP, PDF; maksimal 25 MB per berkas (atau batas unggah server bila lebih kecil). Foto di atas 4 MB diperkecil otomatis menjadi sisi terpanjang 3000 px.</li>
+    <li>Jenis berkas: JPG, PNG, WEBP, PDF; maksimal 10 MB per berkas (atau batas unggah server bila lebih kecil). Foto di atas 4 MB diperkecil otomatis (sisi terpanjang 3000 px, bertahap sampai di bawah 10 MB); PDF di atas 10 MB perlu dikompres dulu sebelum diunggah.</li>
     <li>Satu dosen pengampu (reviewer) menghasilkan satu catatan per mahasiswa per SPA; menyimpan ulang memperbarui catatan itu.</li>
     <li>Kode unggah hanya mencegah unggahan oleh pihak di luar kelas; mahasiswa sekelas yang tahu kode secara teknis dapat mengunggah atas nama teman. Dosen dapat menghapus berkas yang keliru.</li>
   </ul>
@@ -442,6 +442,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.7.2 — 11 Desember 2026.</b> Batas unggah karya menjadi 10 MB per berkas; foto besar diperkecil bertahap agar muat.</li>
     <li><b>1.7.1 — 11 Desember 2026.</b> Grafik progres pengumpulan karya juga tampil di menu Penilaian, khusus untuk SPA yang sedang dipilih dan dirinci per kelas (dapat disembunyikan).</li>
     <li><b>1.7.0 — 11 Desember 2026.</b> Dua penilaian: <b>Showcase</b> (pertemuan minggu ke-14) dan <b>Penilaian akhir SPA</b> (minggu ke-16, UAS; belum dibuka sampai diaktifkan di Pengaturan, dengan daftar aspek sendiri) (pilihan di Penilaian, Unggah karya, dan Rekap; karya dan nilai disimpan terpisah, folder Drive <span class="n">NIM - Nama/Showcase</span> dan <span class="n">NIM - Nama/Akhir SPA</span>). Grafik progres pengumpulan karya tiap SPA di halaman Unggah karya dan Rekap.</li>
     <li><b>1.6.0 — 11 Desember 2026.</b> Periode semester: daftar kelas, dosen pengampu, dan mahasiswa per periode (menu Pengaturan → Periode semester &amp; dosen pengampu), periode aktif untuk halaman mahasiswa, pilihan periode di Penilaian dan Rekap; penilaian, karya, dan kode unggah dipisah per periode; folder Drive per periode (“Penilaian SPA Gasal 2026-2027”, “Penilaian SPA Genap 2026-2027”, …) di dalam folder induk “Penilaian SPA Arsitektur UNMER”.</li>

@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 define( 'PT_SPA_APP', dirname( untrailingslashit( ABSPATH ), 2 ) . '/khusus-apps/spa' );
 define( 'PT_SPA_DATA', dirname( untrailingslashit( ABSPATH ), 2 ) . '/khusus-data/spa' );
-define( 'PT_SPA_MAXB', 25 * 1024 * 1024 );
+define( 'PT_SPA_MAXB', 10 * 1024 * 1024 ); /* batas unggah karya 10 MB per berkas (keputusan Kokok) */
 /* Periode bawaan (data kelas tertanam di aplikasi). Periode lain disimpan di config.periode dan memakai awalan kunci. */
 define( 'PT_SPA_PER0', '20261' );
 
@@ -430,7 +430,7 @@ function pt_spa_api( $ep ) {
 		$fl   = $_FILES['file'];
 		$size = (int) $fl['size'];
 		if ( $size <= 0 || $size > PT_SPA_MAXB ) {
-			pt_spa_json( array( 'error' => 'Ukuran berkas maksimal 25 MB.' ), 413 );
+			pt_spa_json( array( 'error' => 'Ukuran berkas maksimal 10 MB.' ), 413 );
 		}
 		$orig = sanitize_file_name( basename( (string) $fl['name'] ) );
 		$ext  = strtolower( pathinfo( $orig, PATHINFO_EXTENSION ) );
