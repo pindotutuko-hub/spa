@@ -196,7 +196,7 @@ function pt_spa_drive_kirim( $folders, $name, $mime, $bytes ) {
 		$c['url'],
 		array(
 			'timeout'     => 90,
-			'redirection' => 5,
+			'redirection' => 0,
 			'headers'     => array( 'Content-Type' => 'application/json' ),
 			'body'        => wp_json_encode(
 				array(
@@ -212,6 +212,15 @@ function pt_spa_drive_kirim( $folders, $name, $mime, $bytes ) {
 	);
 	if ( is_wp_error( $r ) ) {
 		return $r;
+	}
+	/* Apps Script menjawab POST dengan 302 ke script.googleusercontent.com; hasilnya diambil dengan GET. */
+	$code = (int) wp_remote_retrieve_response_code( $r );
+	$loc  = (string) wp_remote_retrieve_header( $r, 'location' );
+	if ( $code >= 300 && $code < 400 && preg_match( '#^https://script\.google(usercontent)?\.com/#', $loc ) ) {
+		$r = wp_remote_get( $loc, array( 'timeout' => 60, 'redirection' => 3 ) );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
 	}
 	$j = json_decode( (string) wp_remote_retrieve_body( $r ), true );
 	if ( ! is_array( $j ) || empty( $j['ok'] ) || empty( $j['url'] ) ) {
