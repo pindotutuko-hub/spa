@@ -1,7 +1,7 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.7.0';
+const VERSI='1.7.1';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false},perCfg={};
 /* ---------- periode semester ---------- */
@@ -79,8 +79,8 @@ function renderTahapOpts(){
 $('akhirBuka').onchange=async()=>{const old=akhirBuka;akhirBuka=$('akhirBuka').checked;try{await commit([]);renderTahapOpts();renderProg()}catch(e){akhirBuka=old;renderTahapOpts();$('akhirMsg').textContent='Gagal menyimpan: '+(e.error||'')}};
 $('tahap').onchange=()=>{S.tahap=$('tahap').value;S.aspekSnap=null;loadExisting()};
 $('uTahap').onchange=()=>{U.tahap=$('uTahap').value;renderU();uLoad()};
-$('per').onchange=()=>{S.per=$('per').value;S.aspekSnap=null;fillKelas();renderDosenOpts();clearScores()};
-$('spa').onchange=()=>{S.spa=$('spa').value;S.aspekSnap=null;fillKelas();clearScores()};
+$('per').onchange=()=>{setTimeout(renderProgSpa);S.per=$('per').value;S.aspekSnap=null;fillKelas();renderDosenOpts();clearScores()};
+$('spa').onchange=()=>{setTimeout(renderProgSpa);S.spa=$('spa').value;S.aspekSnap=null;fillKelas();clearScores()};
 $('kelas').onchange=()=>{S.kelas=$('kelas').value;fillMhs();clearScores()};
 $('mhs').onchange=pickMhs;$('nim').onchange=loadExisting;
 
@@ -374,7 +374,24 @@ function renderProg(){
     return `<div class="pr"><b>SPA ${r}</b>${T?bar('showcase','s1')+bar('akhir','s2'):'<span class="hint" style="grid-row:span 2;margin:0">Tidak ada kelas pada periode ini.</span>'}</div>`}).join('');
   ['prog','prog2'].forEach(id=>{if($(id))$(id).innerHTML=html});
   ['progPer','progPer2'].forEach(id=>{if($(id))$(id).textContent='periode '+perLabel(aktif)});
+  renderProgSpa();
   $('progInfo').textContent=`Showcase: ${sud} dari ${tot} mahasiswa sudah mengunggah karya. Arahkan kursor ke batang untuk melihat jumlah karya per aspek.`;
+}
+
+try{if(localStorage.getItem('spa-progNilai')==='0')$('progNilai').open=false}catch{}
+$('progNilai').addEventListener('toggle',()=>{try{localStorage.setItem('spa-progNilai',$('progNilai').open?'1':'0')}catch{}});
+
+/* Progres khusus SPA yang sedang dinilai (menu Penilaian): per kelas, untuk periode yang dipilih. */
+function renderProgSpa(){
+  if(!$('prog3'))return;const P=S.per,R=S.spa,KL=kelasP(P).filter(k=>k.spa===R);
+  $('progPer3').textContent=`SPA ${R} · ${perLabel(P)}`;
+  const hit=(kl,t)=>{let n=0,a=0;const nims=new Set((kl?kl.mhs:KL.flatMap(k=>k.mhs)).map(m=>m[0]));
+    Object.values(karya).forEach(k=>{if(!k||k.spa!==R||(k.per||PER0)!==P||(k.tahap==='akhir'?'akhir':'showcase')!==t||!nims.has(String(k.nim)))return;let na=0,nb=0;Object.entries(obj(k.files)).forEach(([x,arr])=>{const c=(arr||[]).length;nb+=c;if(x!=='o'&&c)na++});if(nb){n++;a+=na}});return{n,a,T:nims.size}};
+  const bar=(kl,t,c)=>{if(t==='akhir'&&!akhirBuka)return `<div class="pb2 ${c}"><span class="tr"></span><span class="hint" style="margin:0">belum dibuka</span></div>`;
+    const {n,a,T}=hit(kl,t),N=aspek(R,t).length,pc=T?Math.round(n/T*100):0,tip=`${TAHAP[t]} SPA ${R}${kl?'-'+kl.kelas:''}: ${n} dari ${T} mahasiswa sudah mengunggah · ${a} dari ${T*N} karya aspek terkumpul (${T?Math.round(a/(T*N)*100):0}%)`;
+    return `<div class="pb2 ${c}" title="${esc(tip)}" role="img" aria-label="${esc(tip)}"><span class="tr"><i style="width:${pc}%"></i></span><span>${n}/${T} mhs · ${pc}%</span></div>`};
+  const row=(lbl,kl)=>`<div class="pr"><b>${esc(lbl)}</b>${bar(kl,'showcase','s1')+bar(kl,'akhir','s2')}</div>`;
+  $('prog3').innerHTML=KL.length?KL.map(k=>row('Kelas '+k.kelas,k)).join('')+(KL.length>1?row('Semua kelas',null):''):'<p class="hint">Tidak ada kelas SPA '+R+' pada periode ini.</p>';
 }
 
 /* ---------- pengaturan periode semester & dosen pengampu ---------- */

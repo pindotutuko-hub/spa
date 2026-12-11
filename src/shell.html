@@ -19,7 +19,7 @@
 /* Halaman mahasiswa (tanpa login dosen): nada hijau zaitun agar berbeda dari halaman dosen yang terakota. */
 :root.mhs{--blue:light-dark(#3d6b4f,#86c9a0);--blue2:light-dark(#e1efe5,#1f3a2a);--top:light-dark(#3d6b4f,#24442f);--paper:light-dark(#f1f6f1,#18201a);--line:light-dark(#cfe0d3,#2c3d31)}
 .prog{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);display:grid;gap:10px;margin-top:10px}
-.pr{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:2px 12px;align-items:center}
+.pr{display:grid;grid-template-columns:7em minmax(0,1fr);gap:2px 12px;align-items:center}
 .pr>b{grid-row:span 2;font-size:15px}
 .pb2{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:8px;align-items:center;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .pb2 .tr{height:10px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--line) 55%,transparent);position:relative}
@@ -113,6 +113,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </style>
 <main>
 <section class="view" id="v-nilai">
+<details class="sec card" id="progNilai" open style="margin-bottom:16px">
+  <summary style="cursor:pointer;list-style:none"><h2 style="display:inline;font-size:18px">Progres pengumpulan karya <small id="progPer3"></small></h2> <span class="hint" style="margin:0 0 0 6px">(klik untuk menyembunyikan)</span></summary>
+  <div class="lg" aria-hidden="true"><span><i class="s1"></i>Showcase (minggu ke-14)</span><span><i class="s2"></i>Penilaian akhir SPA (minggu ke-16, UAS)</span></div>
+  <div id="prog3" class="prog"></div>
+</details>
 <div class="grid">
 <div>
   <div class="sec card">
@@ -437,6 +442,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.7.1 — 11 Desember 2026.</b> Grafik progres pengumpulan karya juga tampil di menu Penilaian, khusus untuk SPA yang sedang dipilih dan dirinci per kelas (dapat disembunyikan).</li>
     <li><b>1.7.0 — 11 Desember 2026.</b> Dua penilaian: <b>Showcase</b> (pertemuan minggu ke-14) dan <b>Penilaian akhir SPA</b> (minggu ke-16, UAS; belum dibuka sampai diaktifkan di Pengaturan, dengan daftar aspek sendiri) (pilihan di Penilaian, Unggah karya, dan Rekap; karya dan nilai disimpan terpisah, folder Drive <span class="n">NIM - Nama/Showcase</span> dan <span class="n">NIM - Nama/Akhir SPA</span>). Grafik progres pengumpulan karya tiap SPA di halaman Unggah karya dan Rekap.</li>
     <li><b>1.6.0 — 11 Desember 2026.</b> Periode semester: daftar kelas, dosen pengampu, dan mahasiswa per periode (menu Pengaturan → Periode semester &amp; dosen pengampu), periode aktif untuk halaman mahasiswa, pilihan periode di Penilaian dan Rekap; penilaian, karya, dan kode unggah dipisah per periode; folder Drive per periode (“Penilaian SPA Gasal 2026-2027”, “Penilaian SPA Genap 2026-2027”, …) di dalam folder induk “Penilaian SPA Arsitektur UNMER”.</li>
     <li><b>1.5.0 — 11 Desember 2026.</b> Ilustrasi gambar arsitektural (lembar sampul, transformasi massa, analisis tapak, diagram hubungan ruang, site plan, layout, denah/tampak/potongan, perspektif, detail, maket) di sisi kanan setiap aspek bawaan (halaman unggah dan penilaian; disembunyikan pada layar sempit).</li>
