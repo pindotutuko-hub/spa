@@ -1,7 +1,7 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.4.4';
+const VERSI='1.5.0';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false};
 const AMIN=5,AMAX=20;
@@ -53,7 +53,7 @@ function likert(name,val,off){let h='';for(let i=1;i<=10;i++)h+=`<input type="ra
 const upRow=key=>`<div class="up"><button class="btn g" data-up="${key}">Unggah karya (dosen)</button></div>`;
 function renderAsp(){
   const list=S.aspekSnap||aspek(S.spa);
-  $('aspList').innerHTML=list.map((a,i)=>`<div class="asp"><div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}${ket(a)?`<span class="ak">${esc(ket(a))}</span>`:''}</div><div class="kr" data-karya="${i}"></div>${likert('a'+i,S.scores[i],!hasKarya(i)&&!S.scores[i])}${upRow(i)}</div>`).join('');
+  $('aspList').innerHTML=list.map((a,i)=>`<div class="asp">${ilus(a)?`<div class="il">${ilus(a)}</div>`:''}<div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}${ket(a)?`<span class="ak">${esc(ket(a))}</span>`:''}</div><div class="kr" data-karya="${i}"></div>${likert('a'+i,S.scores[i],!hasKarya(i)&&!S.scores[i])}${upRow(i)}</div>`).join('');
   $('openNo').textContent=String(list.length+1).padStart(2,'0');
   const ow=$('openWrap');ow.querySelectorAll('.lk,.sc,.gr,.up,.kr').forEach(e=>e.remove());
   ow.insertAdjacentHTML('beforeend','<div class="kr" data-karya="o"></div>'+likert('ao',S.open)+upRow('o'));
@@ -265,7 +265,7 @@ function renderU(){
   if(!U.nim||!uOk){$('uList').innerHTML=`<p class="empty">${U.nim?'Masukkan kode unggah kelas yang benar untuk mulai mengunggah.':'Pilih nama Anda dan isi kode unggah kelas untuk mulai mengunggah.'}</p>`;$('uCount').textContent='';return}
   const rec=karya[kKey(U.spa,U.nim)],list=aspek(U.spa);let n=0;
   $('uList').innerHTML=list.map((a,i)=>{const f=(rec&&rec.files&&rec.files[i])||[];if(f.length)n++;
-    return `<div class="asp"><div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}${ket(a)?`<span class="ak">${esc(ket(a))}</span>`:''}</div><div class="kr">${f.length?thumbs(rec,f,i,U.kode,true):'<span class="chip sus">Belum diunggah — susulan</span>'}</div><div class="up"><button class="btn${f.length?' g':''}" data-uu="${i}">${f.length?'Tambah berkas':'Unggah karya'}</button></div></div>`}).join('');
+    return `<div class="asp">${ilus(a)?`<div class="il">${ilus(a)}</div>`:''}<div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}${ket(a)?`<span class="ak">${esc(ket(a))}</span>`:''}</div><div class="kr">${f.length?thumbs(rec,f,i,U.kode,true):'<span class="chip sus">Belum diunggah — susulan</span>'}</div><div class="up"><button class="btn${f.length?' g':''}" data-uu="${i}">${f.length?'Tambah berkas':'Unggah karya'}</button></div></div>`}).join('');
   $('uCount').textContent=`${n}/${list.length} aspek sudah ada karya`+(n<list.length?` · ${list.length-n} susulan`:'');
 }
 const upick=document.createElement('input');upick.type='file';upick.multiple=true;upick.accept='image/jpeg,image/png,image/webp,application/pdf';

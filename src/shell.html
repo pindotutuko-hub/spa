@@ -125,6 +125,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <style>
 .asp{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 10px}
 .asp:first-child{border-top:0}
+.il{display:none;color:var(--blue)}
+.il svg{width:100%;height:auto;display:block}
+@media(min-width:760px){.asp:has(.il){grid-template-columns:2.2em minmax(0,1fr) clamp(150px,19vw,220px);column-gap:20px}.il{display:block;grid-column:3;grid-row:1/span 6;align-self:start;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}}
 .no{font-weight:800;color:var(--blue);font-size:15px;padding-top:2px}
 .at{font-weight:600}
 .ak{display:block;font-weight:400;font-size:14px;line-height:1.45;color:var(--mute);margin-top:3px;max-width:75ch}
@@ -363,6 +366,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.5.0 — 11 Desember 2026.</b> Ilustrasi gambar arsitektural (lembar sampul, transformasi massa, analisis tapak, diagram hubungan ruang, site plan, layout, denah/tampak/potongan, perspektif, detail, maket) di sisi kanan setiap aspek bawaan (halaman unggah dan penilaian; disembunyikan pada layar sempit).</li>
     <li><b>1.4.4 — 11 Desember 2026.</b> Rentang grup diseimbangkan: A 8–10, B 6–7, C 4–5, D 2–3, E 1.</li>
     <li><b>1.4.3 — 11 Desember 2026.</b> Grup E hanya untuk skor 1 (atau aspek yang tidak diisi dosen); skor 2–5 menjadi grup D.</li>
     <li><b>1.4.2 — 11 Desember 2026.</b> Tombol Keluar kembali ke halaman depan aplikasi (/spa/), bukan ke halaman login WordPress; tautan Beranda di kanan atas menuju halaman depan aplikasi.</li>
