@@ -145,6 +145,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .asp:first-child{border-top:0}
 .il{display:none;color:var(--blue)}
 .il svg{width:100%;height:auto;display:block}
+.il .ft{margin:0}.il .ft img{width:100%;height:auto;max-height:240px;object-fit:contain;display:block;background:#fff;border-radius:6px}.il figcaption{font-size:10.5px;line-height:1.35;color:var(--mute);margin-top:4px}.il figcaption a{color:inherit}
+.il .sv{display:none}.il.nof .ft{display:none}.il.nof .sv{display:block}
 @media(min-width:760px){.asp:has(.il){grid-template-columns:2.2em minmax(0,1fr) clamp(150px,19vw,220px);column-gap:20px}.il{display:block;grid-column:3;grid-row:1/span 6;align-self:start;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}}
 .no{font-weight:800;color:var(--blue);font-size:15px;padding-top:2px}
 .at{font-weight:600}
@@ -446,10 +448,14 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
     <li>Satu dosen pengampu (reviewer) menghasilkan satu catatan per mahasiswa per SPA; menyimpan ulang memperbarui catatan itu.</li>
     <li>Kode unggah hanya mencegah unggahan oleh pihak di luar kelas; mahasiswa sekelas yang tahu kode secara teknis dapat mengunggah atas nama teman. Dosen dapat menghapus berkas yang keliru.</li>
   </ul>
+  <h2>Sumber gambar contoh</h2>
+  <p>Gambar contoh di sisi kanan aspek adalah gambar arsitektur nyata dari Wikimedia Commons: sebagian besar lembar Historic American Buildings Survey (HABS, Library of Congress, domain publik) dan gambar bersejarah yang hak ciptanya telah berakhir; maket berlisensi CC BY-SA 4.0. Gambar diperkecil untuk aplikasi ini. Analisis tapak dan program ruang memakai ilustrasi garis buatan aplikasi.</p>
+  <ul id="fotoSumber"></ul>
   <h2>Cara mengutip</h2>
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.8.0 — 11 Desember 2026.</b> Ilustrasi aspek memakai contoh gambar arsitektur nyata (HABS/Library of Congress dan arsip bersejarah, domain publik; maket CC BY-SA 4.0) dari Wikimedia Commons, lengkap dengan sumber dan lisensi.</li>
     <li><b>1.7.4 — 11 Desember 2026.</b> Jenis berkas karya: PDF, JPG, atau PNG.</li>
     <li><b>1.7.3 — 11 Desember 2026.</b> Batas ukuran unggah karya dapat diatur administrator di Pengaturan (1–50 MB; bawaan 10 MB).</li>
     <li><b>1.7.2 — 11 Desember 2026.</b> Batas unggah karya menjadi 10 MB per berkas; foto besar diperkecil bertahap agar muat.</li>

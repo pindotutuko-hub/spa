@@ -89,6 +89,24 @@ function pt_spa_route() {
 		pt_spa_api( $a[1] );
 	}
 	$f = ltrim( $rest, '/' );
+	/* Gambar ilustrasi aspek: /spa/ilus/ilus-denah.jpg */
+	if ( preg_match( '#^ilus/(ilus-[a-z0-9-]{2,30}\.jpg)$#', $f, $im ) ) {
+		$p = PT_SPA_APP . '/ilus/' . $im[1];
+		if ( ! is_file( $p ) ) {
+			status_header( 404 );
+			exit;
+		}
+		header_remove( 'Cache-Control' );
+		header_remove( 'Pragma' );
+		header_remove( 'Expires' );
+		status_header( 200 );
+		header( 'Content-Type: image/jpeg' );
+		header( 'Content-Length: ' . filesize( $p ) );
+		header( 'Cache-Control: public, max-age=2592000' );
+		header( 'X-Content-Type-Options: nosniff' );
+		readfile( $p );
+		exit;
+	}
 	if ( '' !== $f && 'index.html' !== $f ) {
 		status_header( 404 );
 		exit;
@@ -747,6 +765,14 @@ function pt_spa_api( $ep ) {
 		$done = array();
 		foreach ( $_FILES as $fl ) {
 			$name = isset( $fl['name'] ) ? basename( (string) $fl['name'] ) : '';
+			/* Ilustrasi aspek (gambar dari Wikimedia Commons, domain publik/CC) disimpan di khusus-apps/spa/ilus/. */
+			if ( preg_match( '/^ilus-[a-z0-9-]{2,30}\.jpg$/', $name ) && empty( $fl['error'] ) && is_uploaded_file( $fl['tmp_name'] ) && (int) $fl['size'] <= 800 * 1024 && 0 === strpos( (string) file_get_contents( $fl['tmp_name'], false, null, 0, 3 ), "\xFF\xD8\xFF" ) ) {
+				wp_mkdir_p( PT_SPA_APP . '/ilus' );
+				if ( move_uploaded_file( $fl['tmp_name'], PT_SPA_APP . '/ilus/' . $name ) ) {
+					$done[] = $name;
+				}
+				continue;
+			}
 			if ( 'index.html' !== $name || ! empty( $fl['error'] ) || ! is_uploaded_file( $fl['tmp_name'] ) ) {
 				continue;
 			}

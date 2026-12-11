@@ -57,7 +57,7 @@ const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:tr
   await srv.fetch('https://pindotutuko.id/spa/api/unggah',{method:'POST',body:fd});
   ch(w,d.getElementById('uKode'),'ABC123');await wait(50);
   cek(/1\/14/.test(d.getElementById('uCount').textContent),'hitungan karya 1/14 ('+d.getElementById('uCount').textContent+')');
-  cek(d.querySelector('#uList img')&&/api\/berkas\?periode=20261&tahap=showcase&spa=II&nim=23043000003/.test(d.querySelector('#uList img').src),'thumbnail dari api/berkas');
+  cek(d.querySelector('#uList .th img')&&/api\/berkas\?periode=20261&tahap=showcase&spa=II&nim=23043000003/.test(d.querySelector('#uList .th img').src),'thumbnail dari api/berkas');
   await wait(200);cek(/1\/28 mhs · 4%/.test(d.getElementById('prog').textContent),'grafik progres SPA II: 1/28 mahasiswa ('+(d.getElementById('prog').textContent.match(/SPA II[^S]*/)||[''])[0]+')');
   cek(d.querySelectorAll('#prog .pr').length===6,'grafik progres untuk 6 SPA');
   // 3. dosen
