@@ -28,6 +28,7 @@ const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:tr
   let {w,d,errs}=await buka(null,null);
   cek(!errs.length,'mode coba tanpa error '+errs.join(';'));
   cek(d.querySelectorAll('#aspList .asp').length===14,'14 aspek tampil');
+  cek(d.querySelectorAll('#aspList .ak').length===14,'penjelasan tampil di bawah 14 aspek');
   // 2. mahasiswa (tanpa login)
   const srv=server();
   ({w,d,errs}=await buka({api:'https://pindotutuko.id/spa/api/',dosen:false,nonce:'',user:'',login:'/l',logout:'/o',home:'/',maxup:26214400},srv));

@@ -4,6 +4,23 @@ const FOKUS={I:'Fokus bawaan: bangunan sederhana skala kecil — ruang, bentuk, 
 /* Aspek produk karya (ditetapkan Kokok, 11-12-2026) — sama untuk SPA I–VI; dapat disesuaikan per SPA di Pengaturan. */
 const ASPEK_KARYA=['Pendahuluan (deskripsi, dsb.)','Konsep (bentuk, dsb.)','Analisis tapak','Program ruang, hubungan ruang, dsb.','Site plan','Layout plan','Denah parsial','Tampak parsial','Potongan parsial','Tampak dan potongan keseluruhan','Perspektif interior','Perspektif eksterior','Detail arsitektural','Maket'];
 const DEF=Object.fromEntries(ROMAN.map(r=>[r,ASPEK_KARYA]));
+/* Penjelasan isi tiap aspek (disusun untuk aplikasi ini, bukan kutipan RPS); tampil di bawah nama aspek bila namanya sama dengan daftar bawaan. */
+const ASPEK_KET={
+'Pendahuluan (deskripsi, dsb.)':'Latar belakang dan deskripsi proyek: fungsi bangunan, pengguna, lokasi, dan luas lahan, serta rumusan masalah, tujuan, dan kriteria perancangan.',
+'Konsep (bentuk, dsb.)':'Gagasan utama atau tema perancangan dan cara gagasan itu diterjemahkan menjadi bentuk, massa, fasad, struktur, dan material; dapat berupa sketsa, diagram transformasi bentuk, dan narasi singkat.',
+'Analisis tapak':'Kondisi tapak dan sekitarnya (ukuran dan kontur, orientasi matahari dan angin, akses, kebisingan, view, vegetasi, utilitas, serta aturan KDB, KLB, GSB) beserta tanggapan desain terhadap tiap kondisi.',
+'Program ruang, hubungan ruang, dsb.':'Daftar kebutuhan dan besaran ruang yang diturunkan dari aktivitas pengguna, matriks atau diagram hubungan ruang, zoning, dan alur sirkulasi.',
+'Site plan':'Rencana tapak: letak bangunan di dalam tapak, batas lahan dan garis sempadan, jalan masuk, parkir, sirkulasi luar, lansekap, dan konteks sekitar; lengkap dengan skala, arah utara, dan notasi.',
+'Layout plan':'Denah lantai dasar yang digambar menyatu dengan penataan luar (perkerasan, taman, parkir, pagar), memperlihatkan hubungan ruang dalam dan ruang luar.',
+'Denah parsial':'Sebagian denah yang diperbesar dengan skala lebih detail: dimensi, nama ruang, perabot, pintu dan jendela, serta notasi.',
+'Tampak parsial':'Sebagian tampak yang diperbesar untuk memperlihatkan rincian fasad: material, bukaan, dan elemen pembentuk wajah bangunan.',
+'Potongan parsial':'Sebagian potongan yang diperbesar: susunan struktur, lantai, dinding, dan atap, ketinggian dan peil lantai, serta keterangan material.',
+'Tampak dan potongan keseluruhan':'Tampak semua sisi dan potongan memanjang serta melintang seluruh bangunan, dengan peil lantai, ketinggian, dan hubungan dengan permukaan tapak.',
+'Perspektif interior':'Gambar tiga dimensi atau render ruang dalam utama yang memperlihatkan suasana, material, pencahayaan, perabot, dan skala manusia.',
+'Perspektif eksterior':'Gambar tiga dimensi atau render bangunan dari luar (sudut pandang mata manusia atau mata burung) di dalam konteks tapak dan lingkungannya.',
+'Detail arsitektural':'Gambar detail elemen arsitektur atau konstruksi (misalnya sambungan, kusen, tangga, atap, fasad) berskala besar dengan ukuran dan keterangan material.',
+'Maket':'Model fisik bangunan dan tapak pada skala tertentu (unggah fotonya dari beberapa sudut); dinilai kerapian, ketepatan skala, dan kemampuannya menyampaikan konsep.'};
+const ket=a=>ASPEK_KET[a]||'';
 const D={PS:'Ir. PHILIPUS AGUS SUKANDAR, MT.',SD:'SEPTI DWI CAHYANI, ST., MT.',PT:'Prof. PINDO TUTUKO, ST., MT., Ph.D., PgDip.',SM:'SARI MAWADDAHNI, S.T., M.Ars.',NB:'Dr. Ir. NURHAMDOKO BONIFACIUS, MT.',EW:'Dr. Ir. ERLINA LAKSMIANI WAHJUTAMI, MT.',IS:'Dr. Ir. IMAM SANTOSO, MT.',DP:'Dr. DINA POERWONINGSIH, ST., MT.',RW:'Prof. Ir. RESPATI WIKANTIYOSO, MSA., Ph.D.',EN:'Dr. Ir. ERNA WINANSIH, M.T.',HB:'Ir. HERY BUDIYANTO, MSA., Ph.D.',RJ:'RAZQYAN MAS BIMATYUGRA JATI, S.T., Ars., M.Ars'};
 const R=(s,k,d,list)=>({spa:s,kelas:k,dosen:D[d],mhs:list.split(';').map(x=>{x=x.trim();return[x.slice(0,11),x.slice(12)]})});
 const KELAS=[
