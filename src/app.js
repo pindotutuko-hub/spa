@@ -1,7 +1,7 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.4.3';
+const VERSI='1.4.4';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false};
 const AMIN=5,AMAX=20;
@@ -30,7 +30,7 @@ const qs=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v??'')).join
 $('spa').innerHTML=ROMAN.map(r=>`<option value="${r}">Studio Perancangan Arsitektur ${r}</option>`).join('');
 $('fSpa').innerHTML='<option value="">Semua SPA</option>'+ROMAN.map(r=>`<option value="${r}">SPA ${r}</option>`).join('');
 $('aSpa').innerHTML=ROMAN.map(r=>`<option value="${r}">SPA ${r}</option>`).join('');
-$('grupT').innerHTML='<tr><th>Skor aspek</th><th>Grup nilai</th><th>Setara (skor × 10)</th></tr>'+GRUP.slice().reverse().map(g=>`<tr><td>${g.a===g.b?g.a:g.a+'–'+g.b}</td><td><b>${g.h}</b></td><td>${g.a===g.b?g.a*10:g.a*10+'–'+g.b*10}</td></tr>`).join('');
+$('grupT').innerHTML='<tr><th>Skor aspek</th><th>Grup nilai</th><th>Skor × 10</th></tr>'+GRUP.slice().reverse().map(g=>`<tr><td>${g.a===g.b?g.a:g.a+'–'+g.b}</td><td><b>${g.h}</b></td><td>${g.a===g.b?g.a*10:g.a*10+'–'+g.b*10}</td></tr>`).join('');
 $('scaleT').innerHTML=SCALE.map(([a,b,h])=>`<tr data-h="${h}"><td>${a}–${b}</td><td>${h}</td></tr>`).join('');
 const kelasOf=d=>KELAS.filter(k=>k.dosen===d).map(k=>k.spa+'-'+k.kelas).join(', ');
 $('dosenSel').innerHTML='<option value="">— pilih dosen —</option>'+DOSEN.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')+'<option value="_">Dosen lain (ketik)</option>';
