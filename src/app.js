@@ -1,7 +1,7 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.2.1';
+const VERSI='1.3.0';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false};
 const AMIN=5,AMAX=20;
@@ -315,6 +315,12 @@ $('aksesT').onchange=async e=>{const l=e.target.dataset.akses;if(!l)return;e.tar
   catch(err){e.target.checked=!e.target.checked;$('aksesMsg').textContent=err.error||'Gagal.'}
   e.target.disabled=false};
 
+/* ---------- mode tampilan ---------- */
+function setTema(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else{delete r.dataset.theme;t='auto'}
+  try{t==='auto'?localStorage.removeItem('spa-tema'):localStorage.setItem('spa-tema',t)}catch{}
+  document.querySelectorAll('#tema button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
+$('tema').onclick=e=>{if(e.target.dataset.t)setTema(e.target.dataset.t)};
+setTema(document.documentElement.dataset.theme||'auto');
 /* ---------- tab & peran ---------- */
 function show(v){document.querySelectorAll('nav button[data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(v==='rekap')renderRekap();try{history.replaceState(null,'','#'+v)}catch{}}
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.v)show(e.target.dataset.v)};

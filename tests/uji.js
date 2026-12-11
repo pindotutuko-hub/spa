@@ -29,6 +29,8 @@ const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:tr
   cek(!errs.length,'mode coba tanpa error '+errs.join(';'));
   cek(d.querySelectorAll('#aspList .asp').length===14,'14 aspek tampil');
   cek(d.querySelectorAll('#aspList .ak').length===14,'penjelasan tampil di bawah 14 aspek');
+  d.querySelector('#tema [data-t=dark]').click();cek(d.documentElement.dataset.theme==='dark','mode gelap terpasang');
+  d.querySelector('#tema [data-t=auto]').click();cek(!d.documentElement.dataset.theme,'mode otomatis');
   // 2. mahasiswa (tanpa login)
   const srv=server();
   ({w,d,errs}=await buka({api:'https://pindotutuko.id/spa/api/',dosen:false,nonce:'',user:'',login:'/l',logout:'/o',home:'/',maxup:26214400},srv));
