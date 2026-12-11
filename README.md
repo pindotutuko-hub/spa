@@ -38,6 +38,10 @@ Tanpa server (mis. membuka `index.html` langsung) aplikasi berjalan dalam **mode
 4. *Deploy → New deployment → Web app*: **Execute as: Me (arsitektur@unmer.ac.id)**, **Who has access: Anyone** → salin URL `…/exec`. Setiap mengubah kode: *Manage deployments → Edit → New version* (URL tetap).
 5. Di aplikasi (login administrator) → Pengaturan → Jembatan Google Drive prodi: isi URL dan kata rahasia → **Simpan dan uji koneksi**.
 
+Struktur Drive (v1.6.0): `Penilaian SPA Arsitektur UNMER / Penilaian SPA <periode> / SPA <I–VI> / <NIM - Nama>`. Pemasangan lama (folder induk "Penilaian SPA Gasal 2026-2027") disusun ulang sekali dengan `aturFolderPeriode()`, lalu ID folder induk baru diisi di aplikasi (Pengaturan → Jembatan Google Drive prodi → Folder induk).
+
+Periode semester: menu Pengaturan → Periode semester & dosen pengampu (buat periode baru dari kode SIAKAD, salin kelas/dosen, tempel daftar mahasiswa, jadikan aktif). Periode bawaan 20261 tertanam di `src/data.js`; periode lain disimpan di `config.periode`, dan kunci penilaian/karya/kode diberi awalan periode.
+
 Catatan: bila Chrome berisi banyak akun Google, lakukan langkah 2–3 di jendela Incognito yang hanya masuk sebagai arsitektur@unmer.ac.id (jendela izin gagal dibuka pada multi-akun).
 
 ## Pengembangan

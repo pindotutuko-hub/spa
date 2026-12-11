@@ -10,6 +10,7 @@ function server(){ // backend tiruan sesuai inc-spa.php
     const J=(o,c=200)=>({ok:c<300,status:c,json:async()=>o});
     const p=k=>u.searchParams.get(k)??(opt.body&&opt.body.get?opt.body.get(k):null);
     const kodeOk=()=>opt.headers&&opt.headers['X-PT-Nonce']||(st.pen.config.kode[p('spa')+'-'+p('kelas')]===p('kode'));
+    if(ep==='roster'){const c=st.pen.config||{},ak=c.aktif||'20261';return J({aktif:ak,periode:c.periode&&c.periode[ak]?c.periode[ak]:null})}
     if(ep==='data')return J({rev:st.rev,data:st.kosong?{penilaian:[],config:[]}:st.pen,karya:st.kosong?[]:st.karya,drive:{aktif:true}});
     if(ep==='save'){const b=JSON.parse(opt.body);if(b.rev!==st.rev)return J({error:'conflict',current:{rev:st.rev,data:st.pen}},409);st.pen=b.data;st.rev++;return J({ok:true,rev:st.rev})}
     if(ep==='karya'){if(!kodeOk())return J({error:'Kode unggah kelas salah'},403);return J({karya:st.karya[p('spa')+'_'+p('nim')]||null})}
@@ -55,7 +56,7 @@ const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:tr
   await srv.fetch('https://pindotutuko.id/spa/api/unggah',{method:'POST',body:fd});
   ch(w,d.getElementById('uKode'),'ABC123');await wait(50);
   cek(/1\/14/.test(d.getElementById('uCount').textContent),'hitungan karya 1/14 ('+d.getElementById('uCount').textContent+')');
-  cek(d.querySelector('#uList img')&&/api\/berkas\?spa=II&nim=23043000003/.test(d.querySelector('#uList img').src),'thumbnail dari api/berkas');
+  cek(d.querySelector('#uList img')&&/api\/berkas\?periode=20261&spa=II&nim=23043000003/.test(d.querySelector('#uList img').src),'thumbnail dari api/berkas');
   // 3. dosen
   ({w,d,errs}=await buka({api:'https://pindotutuko.id/spa/api/',dosen:true,edit:true,admin:true,nonce:'n1',user:'Pindo',login:'/l',logout:'/o',home:'/',maxup:26214400},srv));
   await wait(50);
@@ -82,5 +83,28 @@ const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:tr
   ({w,d,errs}=await buka({api:'https://pindotutuko.id/spa/api/',dosen:true,edit:true,nonce:'n',user:'X',login:'/l',logout:'/o',home:'/',maxup:1e7},s2));await wait(50);
   ch(w,d.getElementById('mhs'),'23043000003');await wait(50);d.getElementById('save').click();await wait(80);
   cek(Object.keys(s2.st.pen.penilaian).length===1,'penilaian pertama tersimpan walau server mengirim []');
+  // 5. periode semester baru
+  const s3=server();
+  ({w,d,errs}=await buka({api:'https://pindotutuko.id/spa/api/',dosen:true,edit:true,admin:true,nonce:'n',user:'X',login:'/l',logout:'/o',home:'/',maxup:1e7},s3));await wait(50);
+  cek(d.getElementById('per').options.length===1&&d.getElementById('stampPer').textContent==='Gasal 2026/2027','periode bawaan Gasal 2026/2027');
+  d.getElementById('nKode').value='20262';d.getElementById('nKode').dispatchEvent(new w.Event('input'));
+  cek(d.getElementById('nLabel').value==='Genap 2026/2027','nama periode otomatis Genap 2026/2027');
+  d.getElementById('nBuat').click();await wait(80);
+  const pc=s3.st.pen.config.periode&&s3.st.pen.config.periode['20262'];
+  cek(pc&&pc.kelas.length===17&&pc.kelas.every(k=>k.mhs.length===0)&&pc.kelas[0].dosen,'periode baru menyalin 17 kelas + dosen, tanpa mahasiswa');
+  const ta=d.querySelector('#pKelasT textarea[data-pf=mhs]');ta.value='25043000999 BUDI SANTOSO\n25043000998\tSITI AMINAH';ta.dispatchEvent(new w.Event('input',{bubbles:true}));
+  d.getElementById('pSimpan').click();await wait(80);
+  cek(s3.st.pen.config.periode['20262'].kelas[0].mhs.length===2&&s3.st.pen.config.periode['20262'].kelas[0].mhs[1][1]==='SITI AMINAH','daftar mahasiswa ditempel per baris');
+  d.getElementById('pAktif').click();await wait(80);
+  cek(s3.st.pen.config.aktif==='20262'&&d.getElementById('stampPer').textContent==='Genap 2026/2027','periode aktif berganti');
+  ch(w,d.getElementById('per'),'20262');await wait(30);ch(w,d.getElementById('spa'),'I');await wait(30);
+  cek([...d.getElementById('mhs').options].some(o=>o.value==='25043000999'),'penilaian memakai daftar kelas periode baru');
+  ch(w,d.getElementById('mhs'),'25043000999');await wait(50);d.getElementById('save').click();await wait(80);
+  const rk=Object.keys(s3.st.pen.penilaian);cek(rk.length===1&&rk[0].startsWith('20262_I_')&&s3.st.pen.penilaian[rk[0]].per==='20262','rekaman penilaian berawalan periode');
+  cek([...d.querySelectorAll('#kodeT [data-kode]')].every(i=>i.dataset.kode.startsWith('20262:')),'kode unggah dipisah per periode');
+  ({w,d,errs}=await buka({api:'https://pindotutuko.id/spa/api/',dosen:false,nonce:'',user:'',login:'/l',logout:'/o',home:'/',maxup:1e7},s3));await wait(80);
+  ch(w,d.getElementById('uSpa'),'I');await wait(30);
+  cek(/Genap 2026\/2027/.test(d.getElementById('uPer').textContent)&&[...d.getElementById('uMhs').options].some(o=>o.value==='25043000998'),'halaman mahasiswa memakai periode aktif dari server');
+  cek(!errs.length,'periode tanpa error '+errs.join(';'));
   console.log(gagal?`\n${gagal} uji gagal`:'\nSemua uji lulus');process.exit(gagal?1:0);
 })();

@@ -22,6 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'PT_SPA_APP', dirname( untrailingslashit( ABSPATH ), 2 ) . '/khusus-apps/spa' );
 define( 'PT_SPA_DATA', dirname( untrailingslashit( ABSPATH ), 2 ) . '/khusus-data/spa' );
 define( 'PT_SPA_MAXB', 25 * 1024 * 1024 );
+/* Periode bawaan (data kelas tertanam di aplikasi). Periode lain disimpan di config.periode dan memakai awalan kunci. */
+define( 'PT_SPA_PER0', '20261' );
 
 /* ---------------- peran ---------------- */
 add_action(
@@ -168,18 +170,39 @@ function pt_spa_ubah( $name, $fn, $by = '' ) {
 function pt_spa_ok_spa( $s ) {
 	return in_array( $s, array( 'I', 'II', 'III', 'IV', 'V', 'VI' ), true );
 }
-function pt_spa_key( $spa, $nim ) {
-	return $spa . '_' . preg_replace( '/[^0-9A-Za-z]/', '', $nim );
+function pt_spa_per( $p ) {
+	$p = (string) $p;
+	return preg_match( '/^20\d{2}[1-3]$/', $p ) ? $p : PT_SPA_PER0;
+}
+function pt_spa_pre( $per ) {
+	return PT_SPA_PER0 === $per ? '' : $per . '_';
+}
+function pt_spa_key( $spa, $nim, $per = PT_SPA_PER0 ) {
+	return pt_spa_pre( $per ) . $spa . '_' . preg_replace( '/[^0-9A-Za-z]/', '', $nim );
+}
+function pt_spa_dir( $per, $spa, $nim ) {
+	return PT_SPA_DATA . '/karya/' . ( PT_SPA_PER0 === $per ? '' : $per . '/' ) . $spa . '/' . $nim;
+}
+/* Label periode, mis. "Genap 2026/2027" (dari config.periode atau dihitung dari kode). */
+function pt_spa_per_label( $per ) {
+	$cfg = pt_spa_read( 'penilaian' );
+	if ( ! empty( $cfg['data']['config']['periode'][ $per ]['label'] ) ) {
+		return sanitize_text_field( (string) $cfg['data']['config']['periode'][ $per ]['label'] );
+	}
+	$y = (int) substr( $per, 0, 4 );
+	$s = substr( $per, 4, 1 );
+	return ( '1' === $s ? 'Gasal' : ( '2' === $s ? 'Genap' : 'Antara' ) ) . ' ' . $y . '/' . ( $y + 1 );
 }
 /* Kode unggah kelas yang ditetapkan dosen (config.kode["II-A"]). */
-function pt_spa_kode_ok( $spa, $kelas, $kode ) {
+function pt_spa_kode_ok( $spa, $kelas, $kode, $per = PT_SPA_PER0 ) {
 	$cfg = pt_spa_read( 'penilaian' );
-	$k   = isset( $cfg['data']['config']['kode'][ $spa . '-' . $kelas ] ) ? (string) $cfg['data']['config']['kode'][ $spa . '-' . $kelas ] : '';
+	$id  = ( PT_SPA_PER0 === $per ? '' : $per . ':' ) . $spa . '-' . $kelas;
+	$k   = isset( $cfg['data']['config']['kode'][ $id ] ) ? (string) $cfg['data']['config']['kode'][ $id ] : '';
 	return '' !== $k && hash_equals( strtoupper( $k ), strtoupper( trim( (string) $kode ) ) );
 }
 /* Mahasiswa: kode kelas benar. Dosen: selalu boleh. */
-function pt_spa_boleh_mhs( $spa, $kelas, $kode ) {
-	return pt_spa_dosen() || pt_spa_kode_ok( $spa, $kelas, $kode );
+function pt_spa_boleh_mhs( $spa, $kelas, $kode, $per = PT_SPA_PER0 ) {
+	return pt_spa_dosen() || pt_spa_kode_ok( $spa, $kelas, $kode, $per );
 }
 
 /* ---------------- Google Drive (jembatan Apps Script) ---------------- */
@@ -228,9 +251,14 @@ function pt_spa_drive_kirim( $folders, $name, $mime, $bytes ) {
 	}
 	return array( 'id' => (string) $j['id'], 'url' => esc_url_raw( (string) $j['url'] ) );
 }
-function pt_spa_folder_mhs( $spa, $nim, $nama ) {
+function pt_spa_folder_per( $per ) {
+	return 'Penilaian SPA ' . str_replace( '/', '-', pt_spa_per_label( $per ) );
+}
+function pt_spa_folder_mhs( $spa, $nim, $nama, $per = PT_SPA_PER0 ) {
 	$n = trim( preg_replace( '#[/\\\\]+#', '-', ( $nim ? $nim . ' - ' : '' ) . $nama ) );
-	return array( 'SPA ' . $spa, '' !== $n ? $n : 'Tanpa nama' );
+	/* Satu folder per periode semester di bawah folder induk Drive:
+	   <Induk>/Penilaian SPA Gasal 2026-2027/SPA II/<NIM - Nama>. */
+	return array( pt_spa_folder_per( $per ), 'SPA ' . $spa, '' !== $n ? $n : 'Tanpa nama' );
 }
 
 /* ---------------- API ---------------- */
@@ -240,6 +268,25 @@ function pt_spa_api( $ep ) {
 	$g   = function ( $k ) {
 		return isset( $_REQUEST[ $k ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $k ] ) ) : ''; // phpcs:ignore
 	};
+	$per = pt_spa_per( $g( 'periode' ) );
+
+	/* Publik: daftar kelas periode aktif untuk halaman mahasiswa (tanpa kode unggah). Null = pakai data bawaan aplikasi. */
+	if ( 'roster' === $ep && 'GET' === $met ) {
+		$c   = pt_spa_read( 'penilaian' );
+		$cf  = isset( $c['data']['config'] ) && is_array( $c['data']['config'] ) ? $c['data']['config'] : array();
+		$akt = pt_spa_per( isset( $cf['aktif'] ) ? $cf['aktif'] : '' );
+		$pr  = isset( $cf['periode'][ $akt ] ) && is_array( $cf['periode'][ $akt ] ) ? $cf['periode'][ $akt ] : null;
+		$out = null;
+		if ( $pr ) {
+			$out = array( 'label' => isset( $pr['label'] ) ? (string) $pr['label'] : pt_spa_per_label( $akt ), 'kelas' => array() );
+			foreach ( ( isset( $pr['kelas'] ) && is_array( $pr['kelas'] ) ? $pr['kelas'] : array() ) as $k ) {
+				if ( is_array( $k ) && isset( $k['spa'] ) && pt_spa_ok_spa( $k['spa'] ) ) {
+					$out['kelas'][] = array( 'spa' => $k['spa'], 'kelas' => (string) $k['kelas'], 'dosen' => (string) ( isset( $k['dosen'] ) ? $k['dosen'] : '' ), 'mhs' => isset( $k['mhs'] ) && is_array( $k['mhs'] ) ? $k['mhs'] : array(), 'ruang' => (string) ( isset( $k['ruang'] ) ? $k['ruang'] : '' ), 'jadwal' => (string) ( isset( $k['jadwal'] ) ? $k['jadwal'] : '' ) );
+				}
+			}
+		}
+		pt_spa_json( array( 'aktif' => $akt, 'periode' => $out ) );
+	}
 
 	/* Dosen: semua penilaian + konfigurasi + karya. */
 	if ( 'data' === $ep && 'GET' === $met ) {
@@ -307,11 +354,11 @@ function pt_spa_api( $ep ) {
 		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim ) {
 			pt_spa_json( array( 'error' => 'Parameter tidak lengkap.' ), 400 );
 		}
-		if ( ! pt_spa_boleh_mhs( $spa, $g( 'kelas' ), $g( 'kode' ) ) ) {
+		if ( ! pt_spa_boleh_mhs( $spa, $g( 'kelas' ), $g( 'kode' ), $per ) ) {
 			pt_spa_json( array( 'error' => 'Kode unggah kelas salah atau belum ditetapkan dosen.' ), 403 );
 		}
 		$k   = pt_spa_read( 'karya' );
-		$key = pt_spa_key( $spa, $nim );
+		$key = pt_spa_key( $spa, $nim, $per );
 		pt_spa_json( array( 'karya' => isset( $k['data'][ $key ] ) ? $k['data'][ $key ] : null ) );
 	}
 
@@ -326,7 +373,7 @@ function pt_spa_api( $ep ) {
 		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim || ! preg_match( '/^(0|[1-9]|1[0-9]|o)$/', $asp ) ) {
 			pt_spa_json( array( 'error' => 'Data unggahan tidak lengkap.' ), 400 );
 		}
-		if ( ! pt_spa_boleh_mhs( $spa, $kelas, $g( 'kode' ) ) ) {
+		if ( ! pt_spa_boleh_mhs( $spa, $kelas, $g( 'kode' ), $per ) ) {
 			pt_spa_json( array( 'error' => 'Kode unggah kelas salah atau belum ditetapkan dosen.' ), 403 );
 		}
 		if ( pt_spa_dosen() && ! pt_spa_nonce_ok() ) {
@@ -359,7 +406,7 @@ function pt_spa_api( $ep ) {
 			pt_spa_json( array( 'error' => 'Isi berkas tidak sesuai jenisnya.' ), 415 );
 		}
 		$id  = strtolower( wp_generate_password( 16, false ) );
-		$dir = PT_SPA_DATA . '/karya/' . $spa . '/' . $nim;
+		$dir = pt_spa_dir( $per, $spa, $nim );
 		if ( ! is_dir( $dir ) ) {
 			wp_mkdir_p( $dir );
 		}
@@ -380,17 +427,18 @@ function pt_spa_api( $ep ) {
 		/* Teruskan ke Google Drive prodi (bila jembatan aktif). */
 		$an  = 'o' === $asp ? 'AT' : 'A' . str_pad( (string) ( (int) $asp + 1 ), 2, '0', STR_PAD_LEFT );
 		$nm  = substr( trim( $an . ' - ' . preg_replace( '#[/\\\\]+#', '-', $label ) ), 0, 90 ) . ' - ' . $orig;
-		$drv = pt_spa_drive_kirim( pt_spa_folder_mhs( $spa, $nim, $nama ), $nm, $mime, (string) file_get_contents( $dest ) );
+		$drv = pt_spa_drive_kirim( pt_spa_folder_mhs( $spa, $nim, $nama, $per ), $nm, $mime, (string) file_get_contents( $dest ) );
 		if ( ! is_wp_error( $drv ) ) {
 			$ent['drive'] = $drv['url'];
 		} else {
 			$ent['driveErr'] = $drv->get_error_message();
 		}
-		$key = pt_spa_key( $spa, $nim );
+		$key = pt_spa_key( $spa, $nim, $per );
 		$res = pt_spa_ubah(
 			'karya',
-			function ( $cur ) use ( $key, $spa, $kelas, $nim, $nama, $asp, $ent ) {
+			function ( $cur ) use ( $key, $spa, $kelas, $nim, $nama, $asp, $ent, $per ) {
 				$r = isset( $cur[ $key ] ) && is_array( $cur[ $key ] ) ? $cur[ $key ] : array( 'files' => array() );
+				$r['per']   = $per;
 				$r['spa']   = $spa;
 				$r['kelas'] = $kelas;
 				$r['nim']   = $nim;
@@ -421,13 +469,13 @@ function pt_spa_api( $ep ) {
 		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim || '' === $fid ) {
 			pt_spa_json( array( 'error' => 'Parameter tidak lengkap.' ), 400 );
 		}
-		if ( ! pt_spa_boleh_mhs( $spa, $g( 'kelas' ), $g( 'kode' ) ) ) {
+		if ( ! pt_spa_boleh_mhs( $spa, $g( 'kelas' ), $g( 'kode' ), $per ) ) {
 			pt_spa_json( array( 'error' => 'Kode unggah kelas salah.' ), 403 );
 		}
 		if ( pt_spa_dosen() && ! pt_spa_nonce_ok() ) {
 			pt_spa_json( array( 'error' => 'Sesi kedaluwarsa. Muat ulang halaman.' ), 403 );
 		}
-		$key   = pt_spa_key( $spa, $nim );
+		$key   = pt_spa_key( $spa, $nim, $per );
 		$found = null;
 		$res   = pt_spa_ubah(
 			'karya',
@@ -454,7 +502,7 @@ function pt_spa_api( $ep ) {
 		if ( is_wp_error( $res ) ) {
 			pt_spa_json( array( 'error' => $res->get_error_message() ), 'nf' === $res->get_error_code() ? 404 : 500 );
 		}
-		@unlink( PT_SPA_DATA . '/karya/' . $spa . '/' . $nim . '/' . $fid . '.' . $found['ext'] );
+		@unlink( pt_spa_dir( $per, $spa, $nim ) . '/' . $fid . '.' . $found['ext'] );
 		pt_spa_json( array( 'ok' => true, 'karya' => $res['data'][ $key ], 'drive' => $found['drive'] ) );
 	}
 
@@ -463,20 +511,21 @@ function pt_spa_api( $ep ) {
 		$spa = $g( 'spa' );
 		$nim = preg_replace( '/[^0-9A-Za-z]/', '', $g( 'nim' ) );
 		$fid = preg_replace( '/[^a-z0-9]/', '', $g( 'id' ) );
-		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim || '' === $fid || ! pt_spa_boleh_mhs( $spa, $g( 'kelas' ), $g( 'kode' ) ) ) {
+		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim || '' === $fid || ! pt_spa_boleh_mhs( $spa, $g( 'kelas' ), $g( 'kode' ), $per ) ) {
 			status_header( 403 );
 			exit;
 		}
 		$k = pt_spa_read( 'karya' );
 		$f = null;
-		foreach ( (array) ( isset( $k['data'][ pt_spa_key( $spa, $nim ) ]['files'] ) ? $k['data'][ pt_spa_key( $spa, $nim ) ]['files'] : array() ) as $arr ) {
+		$bk = pt_spa_key( $spa, $nim, $per );
+		foreach ( (array) ( isset( $k['data'][ $bk ]['files'] ) ? $k['data'][ $bk ]['files'] : array() ) as $arr ) {
 			foreach ( (array) $arr as $x ) {
 				if ( isset( $x['id'] ) && $x['id'] === $fid ) {
 					$f = $x;
 				}
 			}
 		}
-		$p = $f ? PT_SPA_DATA . '/karya/' . $spa . '/' . $nim . '/' . $fid . '.' . $f['ext'] : '';
+		$p = $f ? pt_spa_dir( $per, $spa, $nim ) . '/' . $fid . '.' . $f['ext'] : '';
 		if ( ! $f || ! is_file( $p ) ) {
 			status_header( 404 );
 			exit;
@@ -510,10 +559,11 @@ function pt_spa_api( $ep ) {
 						$sisa++;
 						continue;
 					}
-					$p  = PT_SPA_DATA . '/karya/' . $r['spa'] . '/' . $r['nim'] . '/' . $f['id'] . '.' . $f['ext'];
+					$rp = pt_spa_per( isset( $r['per'] ) ? $r['per'] : '' );
+					$p  = pt_spa_dir( $rp, $r['spa'], $r['nim'] ) . '/' . $f['id'] . '.' . $f['ext'];
 					$an = 'o' === (string) $asp ? 'AT' : 'A' . str_pad( (string) ( (int) $asp + 1 ), 2, '0', STR_PAD_LEFT );
 					$lb = isset( $label[ $r['spa'] ][ $asp ] ) ? sanitize_text_field( (string) $label[ $r['spa'] ][ $asp ] ) : '';
-					$dv = is_file( $p ) ? pt_spa_drive_kirim( pt_spa_folder_mhs( $r['spa'], $r['nim'], $r['nama'] ), substr( trim( $an . ' - ' . $lb ), 0, 90 ) . ' - ' . $f['name'], $f['type'], (string) file_get_contents( $p ) ) : new WP_Error( 'hilang', 'Berkas server hilang.' );
+					$dv = is_file( $p ) ? pt_spa_drive_kirim( pt_spa_folder_mhs( $r['spa'], $r['nim'], $r['nama'], $rp ), substr( trim( $an . ' - ' . $lb ), 0, 90 ) . ' - ' . $f['name'], $f['type'], (string) file_get_contents( $p ) ) : new WP_Error( 'hilang', 'Berkas server hilang.' );
 					if ( is_wp_error( $dv ) ) {
 						$fail[] = $f['name'] . ': ' . $dv->get_error_message();
 					} else {
@@ -553,7 +603,7 @@ function pt_spa_api( $ep ) {
 			pt_spa_json( array( 'error' => 'Data rekap tidak lengkap.' ), 400 );
 		}
 		$nim = preg_replace( '/[^0-9A-Za-z]/', '', isset( $in['nim'] ) ? (string) $in['nim'] : '' );
-		$dv  = pt_spa_drive_kirim( pt_spa_folder_mhs( $in['spa'], $nim, sanitize_text_field( (string) $in['nama'] ) ), 'Rekap Penilaian SPA ' . $in['spa'] . ' - ' . $nim . '.txt', 'text/plain', (string) $in['teks'] );
+		$dv  = pt_spa_drive_kirim( pt_spa_folder_mhs( $in['spa'], $nim, sanitize_text_field( (string) $in['nama'] ), pt_spa_per( isset( $in['periode'] ) ? $in['periode'] : '' ) ), 'Rekap Penilaian SPA ' . $in['spa'] . ' - ' . $nim . '.txt', 'text/plain', (string) $in['teks'] );
 		if ( is_wp_error( $dv ) ) {
 			pt_spa_json( array( 'error' => $dv->get_error_message() ), 502 );
 		}

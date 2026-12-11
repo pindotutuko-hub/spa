@@ -61,7 +61,7 @@ nav button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
       <h1>Penilaian Studio Perancangan Arsitektur</h1>
       <p>Showcase SPA I–VI · Program Studi Arsitektur, Fakultas Teknik, Universitas Merdeka Malang</p>
     </div>
-    <div class="stamp n"><b>FORM.LADS.PSA</b>Semester Gasal 2026/2027<span data-dosen><br>Skala Likert 1–10 per aspek</span><div id="akun" class="akun"></div><div class="tema" id="tema" role="group" aria-label="Mode tampilan"><button data-t="auto">Otomatis</button><button data-t="light">Terang</button><button data-t="dark">Gelap</button></div></div>
+    <div class="stamp n"><b>FORM.LADS.PSA</b>Semester <span id="stampPer">Gasal 2026/2027</span><span data-dosen><br>Skala Likert 1–10 per aspek</span><div id="akun" class="akun"></div><div class="tema" id="tema" role="group" aria-label="Mode tampilan"><button data-t="auto">Otomatis</button><button data-t="light">Terang</button><button data-t="dark">Gelap</button></div></div>
   </div>
   <nav role="tablist">
     <button role="tab" data-v="unggah" aria-selected="false">Unggah karya</button>
@@ -108,6 +108,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <div>
   <div class="sec card">
     <h2>Identitas peserta</h2>
+    <div class="f" style="margin-bottom:12px">
+      <label class="l">Periode semester<select id="per"></select></label>
+    </div>
     <div class="f">
       <label class="l">Mata kuliah<select id="spa"></select></label>
       <label class="l">Kelas<select id="kelas"></select></label>
@@ -234,6 +237,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <div class="sec card">
     <h2>Unggah karya mahasiswa <small>wajib sebelum dinilai</small></h2>
     <p class="hint" style="margin-top:0">Pilih mata kuliah, kelas, dan nama Anda, lalu isi <b>kode unggah kelas</b> yang diberikan dosen pengampu. Setelah itu unggah gambar karya pada aspek yang sesuai (JPG, PNG, WEBP, atau PDF, maks. 25 MB per berkas; foto besar diperkecil otomatis; satu aspek boleh beberapa berkas). Aspek yang belum ada karyanya tidak bisa dinilai dan dicatat sebagai <b>susulan</b> — unggah kapan saja sebelum batas yang ditentukan dosen.</p>
+    <p class="hint" id="uPer" style="margin:8px 0 0;font-weight:600"></p>
     <div class="f" style="margin-top:12px">
       <label class="l">Mata kuliah<select id="uSpa"></select></label>
       <label class="l">Kelas<select id="uKelas"></select></label>
@@ -253,6 +257,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
     <h2 style="font-size:24px">Rekap penilaian tersimpan</h2>
     <div class="row">
+      <select id="fPer" aria-label="Filter periode semester" style="width:auto"></select>
       <select id="fSpa" aria-label="Filter mata kuliah" style="width:auto"></select>
       <select id="fDosen" aria-label="Filter dosen pengampu" style="width:auto;max-width:280px"></select>
       <button class="btn g" id="csvDl">Unduh CSV</button>
@@ -265,8 +270,35 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 </section>
 
 <section class="view" id="v-atur" hidden>
+  <div class="sec card" id="perCard">
+    <h2>Periode semester &amp; dosen pengampu <small>diperbarui tiap semester</small></h2>
+    <p class="hint" style="margin-top:0">Setiap periode (mis. Gasal 2026/2027, Genap 2026/2027) punya daftar kelas SPA, dosen pengampu, dan mahasiswa sendiri. Penilaian, karya, kode unggah, dan folder Drive dipisahkan per periode. Halaman mahasiswa memakai <b>periode aktif</b>.</p>
+    <div class="row" style="align-items:flex-end">
+      <label class="l" style="flex:1;min-width:200px">Periode yang diatur<select id="pPer"></select></label>
+      <label class="l" style="flex:1;min-width:200px">Nama periode<input type="text" id="pLabel" maxlength="40"></label>
+      <button class="btn g" id="pAktif">Jadikan periode aktif</button>
+    </div>
+    <p class="hint" id="pInfo"></p>
+    <div class="scroll" style="margin-top:8px"><table class="t" id="pKelasT"></table></div>
+    <datalist id="dosenList"></datalist>
+    <div class="row" style="margin-top:10px">
+      <button class="btn g" id="pTambah">Tambah kelas</button>
+      <button class="btn" id="pSimpan">Simpan periode</button>
+    </div>
+    <p class="hint" id="pMsg"></p>
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer;font-weight:600">Buat periode baru</summary>
+      <div class="row" style="align-items:flex-end;margin-top:10px">
+        <label class="l" style="min-width:140px">Kode periode SIAKAD<input type="text" id="nKode" inputmode="numeric" maxlength="5" placeholder="mis. 20262"></label>
+        <label class="l" style="flex:1;min-width:200px">Nama periode<input type="text" id="nLabel" maxlength="40" placeholder="terisi otomatis"></label>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="nSalin" checked> Salin kelas dan dosen pengampu dari periode yang sedang diatur</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="nMhs"> Ikut salin daftar mahasiswa</label>
+      <div class="row" style="margin-top:10px"><button class="btn" id="nBuat">Buat periode</button></div>
+    </details>
+  </div>
   <div class="sec card">
-    <h2>Kode unggah per kelas <small>dibagikan dosen kepada mahasiswa</small></h2>
+    <h2>Kode unggah per kelas <small id="kodePer">dibagikan dosen kepada mahasiswa</small></h2>
     <p class="hint" style="margin-top:0">Mahasiswa hanya bisa mengunggah dan melihat karyanya bila memasukkan kode kelasnya. Kosongkan kode untuk menutup unggahan kelas itu.</p>
     <div class="scroll"><table class="t" id="kodeT"></table></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="kodeSave">Simpan kode unggah</button></div>
@@ -331,7 +363,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   </ol>
   </div>
   <h2>Dosen pengampu per kelas</h2>
-  <p>Sumber: SIAKAD, menu Data Kelas Sebaran (Jadwal), Prodi S1 Arsitektur, Semester Gasal 2026/2027, dicek 11 Desember 2026; cocok dengan form Showcase FORM.LADS.PSA. Pilih “Dosen lain” bila ada perubahan pengampu.</p>
+  <p>Daftar di bawah mengikuti periode yang dipilih di menu Penilaian. Data bawaan periode Gasal 2026/2027 bersumber dari SIAKAD, menu Data Kelas Sebaran (Jadwal), Prodi S1 Arsitektur, dicek 11 Desember 2026; cocok dengan form Showcase FORM.LADS.PSA. Periode berikutnya diisi di menu Pengaturan → <b>Periode semester &amp; dosen pengampu</b>.</p>
   <div class="scroll"><table class="t stack" id="dosenT"></table></div>
   <div data-dosen>
   <h2>Skala Likert 1–10</h2>
@@ -350,6 +382,16 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   </div>
   <h2>Aspek per jenjang SPA</h2>
   <p>Aspek bawaan adalah 14 produk karya yang sama untuk SPA I–VI: Pendahuluan (deskripsi, dsb.); Konsep (bentuk, dsb.); Analisis tapak; Program ruang, hubungan ruang, dsb.; Site plan; Layout plan; Denah parsial; Tampak parsial; Potongan parsial; Tampak dan potongan keseluruhan; Perspektif interior; Perspektif eksterior; Detail arsitektural; Maket. Di bawah setiap aspek tampil penjelasan singkat tentang isi karya yang diharapkan; penjelasan ini disusun untuk aplikasi ini (bukan kutipan RPS) dan hanya tampil untuk aspek bawaan. Daftar ini dapat disesuaikan per SPA di menu Pengaturan (5–20 aspek). Perubahan berlaku untuk penilaian berikutnya; penilaian lama tetap menyimpan nama aspek saat dinilai.</p>
+  <div data-dosen>
+  <h2>Periode semester baru</h2>
+  <ol>
+    <li>Buka <b>Pengaturan → Periode semester &amp; dosen pengampu → Buat periode baru</b>. Isi kode periode seperti di SIAKAD (tahun + semester: 1 gasal, 2 genap, 3 antara; mis. <span class="n">20262</span>). Nama periode terisi otomatis.</li>
+    <li>Centang “Salin kelas dan dosen pengampu” bila susunan kelas mirip semester sebelumnya, lalu klik <b>Buat periode</b>.</li>
+    <li>Periksa tiap kelas: SPA, kelas, dosen pengampu, ruang, jadwal. Klik “… mahasiswa” untuk menempelkan daftar peserta, satu per baris <span class="n">NIM Nama</span> (bisa disalin dari SIAKAD atau Excel). Klik <b>Simpan periode</b>.</li>
+    <li>Tetapkan kode unggah tiap kelas untuk periode itu, lalu klik <b>Jadikan periode aktif</b>. Sejak itu halaman mahasiswa memakai kelas periode baru; penilaian periode lama tetap tersimpan dan dapat dibuka lewat pilihan periode di menu Penilaian dan Rekap.</li>
+    <li>Karya periode baru tersimpan di Google Drive prodi pada folder tersendiri, mis. <span class="n">Penilaian SPA Arsitektur UNMER / Penilaian SPA Genap 2026-2027 / SPA II / NIM - Nama</span>.</li>
+  </ol>
+  </div>
   <h2>Halaman mahasiswa dan dosen</h2>
   <p>Di bawah menu tertera penanda halaman. Mahasiswa (tanpa login) melihat <b>Form untuk mahasiswa</b> dengan nada hijau zaitun dan hanya menu Unggah karya serta Panduan. Dosen yang login melihat <b>Form untuk dosen</b> dengan nada terakota beserta menu Penilaian, Rekap, dan Pengaturan.</p>
   <h2>Mode tampilan</h2>
@@ -357,7 +399,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <h2>Penyimpanan dan batasan</h2>
   <ul>
     <li>Penilaian, kode unggah, dan aspek tersimpan di server pindotutuko.id (di luar folder publik), dengan riwayat 30 revisi terakhir. Bila dua dosen menyimpan bersamaan, perubahan digabung otomatis.</li>
-    <li>Berkas karya disimpan di server dan diteruskan ke Google Drive prodi <b>arsitektur@unmer.ac.id</b>, satu folder per SPA dan per mahasiswa. Menghapus berkas di aplikasi tidak menghapus salinannya di Drive.</li>
+    <li>Berkas karya disimpan di server dan diteruskan ke Google Drive prodi <b>arsitektur@unmer.ac.id</b>: folder induk “Penilaian SPA Arsitektur UNMER”, lalu satu folder per periode semester, per SPA, dan per mahasiswa. Menghapus berkas di aplikasi tidak menghapus salinannya di Drive.</li>
     <li>Jenis berkas: JPG, PNG, WEBP, PDF; maksimal 25 MB per berkas (atau batas unggah server bila lebih kecil). Foto di atas 4 MB diperkecil otomatis menjadi sisi terpanjang 3000 px.</li>
     <li>Satu dosen pengampu (reviewer) menghasilkan satu catatan per mahasiswa per SPA; menyimpan ulang memperbarui catatan itu.</li>
     <li>Kode unggah hanya mencegah unggahan oleh pihak di luar kelas; mahasiswa sekelas yang tahu kode secara teknis dapat mengunggah atas nama teman. Dosen dapat menghapus berkas yang keliru.</li>
@@ -366,6 +408,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.6.0 — 11 Desember 2026.</b> Periode semester: daftar kelas, dosen pengampu, dan mahasiswa per periode (menu Pengaturan → Periode semester &amp; dosen pengampu), periode aktif untuk halaman mahasiswa, pilihan periode di Penilaian dan Rekap; penilaian, karya, dan kode unggah dipisah per periode; folder Drive per periode (“Penilaian SPA Gasal 2026-2027”, “Penilaian SPA Genap 2026-2027”, …) di dalam folder induk “Penilaian SPA Arsitektur UNMER”.</li>
     <li><b>1.5.0 — 11 Desember 2026.</b> Ilustrasi gambar arsitektural (lembar sampul, transformasi massa, analisis tapak, diagram hubungan ruang, site plan, layout, denah/tampak/potongan, perspektif, detail, maket) di sisi kanan setiap aspek bawaan (halaman unggah dan penilaian; disembunyikan pada layar sempit).</li>
     <li><b>1.4.4 — 11 Desember 2026.</b> Rentang grup diseimbangkan: A 8–10, B 6–7, C 4–5, D 2–3, E 1.</li>
     <li><b>1.4.3 — 11 Desember 2026.</b> Grup E hanya untuk skor 1 (atau aspek yang tidak diisi dosen); skor 2–5 menjadi grup D.</li>

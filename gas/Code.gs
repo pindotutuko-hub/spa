@@ -3,7 +3,8 @@
  * Dipasang di akun Google arsitektur@unmer.ac.id (Apps Script → Deploy → Web app).
  *
  * Menerima berkas karya mahasiswa dari server pindotutuko.id dan menyimpannya ke
- * Drive prodi: <Folder induk>/<SPA II>/<NIM - Nama>/<A05 - aspek - berkas>.
+ * Drive prodi: <Folder induk>/<Penilaian SPA Gasal 2026-2027>/<SPA II>/<NIM - Nama>/<A05 - aspek - berkas>.
+ * Setiap periode semester mendapat folder sendiri di bawah folder induk "Penilaian SPA Arsitektur UNMER".
  *
  * Pemasangan: jalankan fungsi siapkan() sekali (izinkan akses Drive). Fungsi itu membuat
  *   folder induk "Penilaian SPA Gasal 2026-2027" + SPA I–VI + folder per mahasiswa (17 kelas,
@@ -114,4 +115,25 @@ function izinkanDrive() {
   var root = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('ROOT_ID'));
   var f = root.createFolder('_uji_izin'); f.setTrashed(true);
   Logger.log('Drive OK (baca+tulis): ' + root.getName());
+}
+
+/**
+ * Sekali saja (v1.6.0): susun ulang menjadi satu folder induk dengan folder per periode semester.
+ * Membuat "Penilaian SPA Arsitektur UNMER" di lokasi folder lama, memindahkan folder
+ * "Penilaian SPA Gasal 2026-2027" (beserta isinya) dan "_uji koneksi" ke dalamnya, lalu ROOT_ID = folder induk baru.
+ * Salin ID/URL folder induk baru ke aplikasi (Pengaturan → Jembatan Google Drive prodi → Folder induk).
+ */
+function aturFolderPeriode() {
+  var props = PropertiesService.getScriptProperties();
+  var lama = DriveApp.getFolderById(props.getProperty('ROOT_ID'));
+  if (lama.getName() === 'Penilaian SPA Arsitektur UNMER') { Logger.log('Sudah tersusun. Folder induk: ' + lama.getUrl()); return; }
+  var it = lama.getParents();
+  var atas = it.hasNext() ? it.next() : DriveApp.getRootFolder();
+  var induk = subFolder_(atas, 'Penilaian SPA Arsitektur UNMER');
+  var uji = lama.getFoldersByName('_uji koneksi');
+  while (uji.hasNext()) uji.next().moveTo(induk);
+  lama.moveTo(induk);
+  props.setProperty('ROOT_ID', induk.getId());
+  Logger.log('Folder induk baru: ' + induk.getUrl());
+  Logger.log('ID folder induk (salin ke aplikasi): ' + induk.getId());
 }
