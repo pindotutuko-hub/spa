@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penilaian Studio Perancangan Arsitektur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lembar penilaian studio — teliti, tenang, formal.
+   IDEA: kertas gambar arsitektur dengan kop gambar (title block) dan garis grid.
+   PICTURE: form itu sendiri + kartu nilai besar seperti stempel di kop gambar.
+   COLOUR/TYPE: putih kertas, tinta biru-hitam, biru cobalt untuk pilihan, merah pensil untuk peringatan; Archivo + Archivo Narrow.
+   LAYOUT: kop gambar di atas, form satu kolom kiri, kartu nilai lengket di kanan; menumpuk di bawah 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1320);--paper:light-dark(#f4f6fb,#151c2e);--ink:light-dark(#141b2b,#e6eaf5);--mute:light-dark(#5b6478,#9aa4bc);--line:light-dark(#d5dbe8,#2a344c);--blue:light-dark(#1240e0,#7d9bff);--blue2:light-dark(#e6ecff,#1c2a55);--red:light-dark(#c8321f,#ff8a76);--ok:light-dark(#1b7a4a,#6fd6a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.n{font-family:"Archivo Narrow",Archivo,sans-serif}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!--PT_CFG-->
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.tb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;max-width:1240px;margin:0 auto}
+.tb h1{font-size:clamp(24px,3.4vw,40px);font-weight:800}
+.tb p{margin:6px 0 0;opacity:.88;font-size:15px}
+.stamp{border:2px solid #fff;padding:8px 12px;text-align:right;font-size:13px;line-height:1.35}
+.stamp b{display:block;font-size:15px}
+.akun{margin-top:6px;font-family:Archivo,sans-serif}.akun a{color:#fff;font-weight:700}
+nav{display:flex;gap:4px;max-width:1240px;margin:16px auto 0;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#fff;padding:12px 16px;min-height:44px;cursor:pointer;font-weight:600;border-radius:8px 8px 0 0;opacity:.8}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+nav button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@media(max-width:600px){.tb{grid-template-columns:1fr}.stamp{text-align:left}}
+</style>
+<header class="top">
+  <div class="tb">
+    <div>
+      <h1>Penilaian Studio Perancangan Arsitektur</h1>
+      <p>Showcase SPA I–VI · Program Studi Arsitektur, Fakultas Teknik, Universitas Merdeka Malang</p>
+    </div>
+    <div class="stamp n"><b>FORM.LADS.PSA</b>Semester Gasal 2026/2027<br>Skala Likert 1–10 per aspek<div id="akun" class="akun"></div></div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-v="unggah" aria-selected="false">Unggah karya</button>
+    <button role="tab" data-v="nilai" aria-selected="true" data-dosen>Penilaian</button>
+    <button role="tab" data-v="rekap" aria-selected="false" data-dosen>Rekap</button>
+    <button role="tab" data-v="atur" aria-selected="false" data-dosen>Pengaturan</button>
+    <button role="tab" data-v="panduan" aria-selected="false">Panduan</button>
+  </nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.view[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px}
+.sec{margin-bottom:22px}
+.sec>h2{font-size:20px;margin-bottom:12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sec>h2 small{font-weight:500;color:var(--mute);font-size:14px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label.l{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+input[type=text],select,textarea{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+.btn.g{background:transparent;color:var(--blue)}
+.btn.r{border-color:var(--red);color:var(--red);background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.kr{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.th{display:grid;gap:2px;width:92px;font-size:11px;color:var(--mute);text-decoration:none}
+.th img,.th .doc{width:92px;height:68px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+.th .doc{display:grid;place-items:center;font-weight:800;color:var(--blue);font-size:14px}
+.th span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th button{font-size:11px;background:none;border:0;color:var(--red);cursor:pointer;padding:2px 0;text-align:left}
+.chip.sus{border-color:#c98a00;color:#8a5d00;background:light-dark(#fff4d6,#3a2c05)}
+.lk.off label{opacity:.35;cursor:not-allowed}
+</style>
+<main>
+<section class="view" id="v-nilai">
+<div class="grid">
+<div>
+  <div class="sec card">
+    <h2>Identitas peserta</h2>
+    <div class="f">
+      <label class="l">Mata kuliah<select id="spa"></select></label>
+      <label class="l">Kelas<select id="kelas"></select></label>
+      <label class="l">Mahasiswa<select id="mhs"></select></label>
+    </div>
+    <div class="f" style="margin-top:12px">
+      <label class="l">NIM<input type="text" id="nim" inputmode="numeric" autocomplete="off"></label>
+      <label class="l">Nama mahasiswa<input type="text" id="nama" autocomplete="off"></label>
+      <label class="l">Dosen pengampu<select id="dosenSel"></select><input type="text" id="dosen" autocomplete="off" placeholder="Ketik nama dosen" hidden></label>
+      <input type="hidden" id="reviewer">
+    </div>
+    <p class="hint" id="fokus"></p>
+  </div>
+
+<style>
+.asp{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 10px}
+.asp:first-child{border-top:0}
+.no{font-weight:800;color:var(--blue);font-size:15px;padding-top:2px}
+.at{font-weight:600}
+.lk{grid-column:2;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:6px}
+.lk input{position:absolute;opacity:0;width:1px;height:1px}
+.lk label{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:700;background:var(--bg);font-variant-numeric:tabular-nums;transition:background .12s}
+.lk label:hover{border-color:var(--blue)}
+.lk input:checked+label{background:var(--blue);border-color:var(--blue);color:#fff}
+.lk input:focus-visible+label{outline:3px solid var(--blue);outline-offset:1px}
+.sc{grid-column:2;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.up{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.up .btn{min-height:36px;padding:6px 12px;font-size:14px}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--bg);max-width:100%}
+.chip a{color:var(--blue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:24ch}
+.chip.err{border-color:var(--red);color:var(--red)}
+.chip.wait{color:var(--mute)}
+#openName{margin-top:4px}
+@media(max-width:520px){.lk{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+  <div class="sec card">
+    <h2>Aspek penilaian karya <small id="aspCount"></small></h2>
+    <div class="row" style="margin:-4px 0 6px"><button class="btn g" id="copyDrive" style="min-height:36px;padding:6px 12px;font-size:14px">Kirim ulang karya ke Drive prodi</button><span class="hint" id="copyMsg" style="margin:0"></span></div>
+    <div id="aspList"></div>
+  </div>
+
+  <div class="sec card">
+    <h2>Aspek terbuka <small>opsional — dihitung bila nama aspek dan skor diisi</small></h2>
+    <div class="asp" id="openWrap">
+      <div class="no">16</div>
+      <div><input type="text" id="openName" placeholder="Tulis aspek yang dinilai, mis. inovasi material lokal"></div>
+    </div>
+  </div>
+
+  <div class="sec card">
+    <h2>Komentar <small>opsional</small></h2>
+    <textarea id="komentar" placeholder="Catatan reviewer untuk mahasiswa"></textarea>
+  </div>
+
+  <div class="row">
+    <button class="btn" id="save">Simpan penilaian</button>
+    <button class="btn g" id="driveRekap">Simpan rekap ke Drive</button>
+    <button class="btn g" id="dlOne">Unduh rekap (.txt)</button>
+    <button class="btn r" id="reset">Kosongkan form</button>
+  </div>
+  <p class="hint" id="saveMsg" role="status"></p>
+</div>
+
+<style>
+.side{position:sticky;top:16px}
+@media(max-width:900px){.side{position:static;order:-1}}
+.gc{background:var(--ink);color:var(--bg);border-radius:12px;padding:20px}
+.gc .k{font-size:13px;opacity:.75}
+.big{display:flex;align-items:baseline;gap:14px;margin:6px 0 4px}
+.big .num{font-size:clamp(48px,7vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.big .let{font-size:40px;font-weight:800;color:light-dark(#9fb6ff,#1240e0)}
+.st{font-size:14px;margin:4px 0 12px}
+.pb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--bg) 25%,transparent);overflow:hidden}
+.pb i{display:block;height:100%;background:light-dark(#9fb6ff,#1240e0);width:0;transition:width .2s}
+.mini{margin-top:14px;display:grid;gap:3px}
+.mini div{display:grid;grid-template-columns:2em minmax(0,1fr) 2em;gap:6px;align-items:center;font-size:12px}
+.mini span.b{height:6px;border-radius:3px;background:color-mix(in srgb,var(--bg) 20%,transparent)}
+.mini span.b i{display:block;height:100%;border-radius:3px;background:light-dark(#9fb6ff,#1240e0)}
+.mini em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.scale{margin-top:14px;font-size:13px}
+.scale table{width:100%;border-collapse:collapse}
+.scale td{padding:3px 4px;border-top:1px solid var(--line)}
+.scale td:last-child{text-align:right;font-weight:700}
+.scale tr.on td{background:var(--blue2);color:var(--ink)}
+</style>
+<aside class="side">
+  <div class="gc">
+    <div class="k">Nilai angka sementara</div>
+    <div class="big"><span class="num" id="gNum">–</span><span class="let" id="gLet"></span></div>
+    <div class="st" id="gSt">Belum ada aspek yang dinilai</div>
+    <div class="pb"><i id="gBar"></i></div>
+    <div class="mini" id="gMini"></div>
+  </div>
+  <div class="card scale">
+    <b>Panduan rentang nilai</b> <span class="hint">(sesuai FORM.LADS.PSA.02)</span>
+    <table><tbody id="scaleT"></tbody></table>
+    <p class="hint" style="font-size:12px">Nilai &lt; 45 tidak tercantum di panduan form; aplikasi menandainya “E (di luar panduan)”.</p>
+  </div>
+</aside>
+</div>
+</section>
+
+<style>
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{color:var(--mute);font-weight:600}
+table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lnk{background:none;border:0;color:var(--blue);cursor:pointer;padding:4px 0;font-weight:600;min-height:32px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.dlg .card{max-width:440px;background:var(--bg)}
+</style>
+<section class="view" id="v-unggah" hidden>
+  <div class="sec card">
+    <h2>Unggah karya mahasiswa <small>wajib sebelum dinilai</small></h2>
+    <p class="hint" style="margin-top:0">Pilih mata kuliah, kelas, dan nama Anda, lalu isi <b>kode unggah kelas</b> yang diberikan dosen pengampu. Setelah itu unggah gambar karya pada aspek yang sesuai (JPG, PNG, WEBP, atau PDF, maks. 25 MB per berkas; foto besar diperkecil otomatis; satu aspek boleh beberapa berkas). Aspek yang belum ada karyanya tidak bisa dinilai dan dicatat sebagai <b>susulan</b> — unggah kapan saja sebelum batas yang ditentukan dosen.</p>
+    <div class="f" style="margin-top:12px">
+      <label class="l">Mata kuliah<select id="uSpa"></select></label>
+      <label class="l">Kelas<select id="uKelas"></select></label>
+      <label class="l">Nama mahasiswa<select id="uMhs"></select></label>
+      <label class="l">Kode unggah kelas<input type="text" id="uKode" autocomplete="off" maxlength="12" placeholder="dari dosen pengampu" style="text-transform:uppercase"></label>
+    </div>
+    <p class="hint" id="uInfo"></p>
+  </div>
+  <div class="sec card">
+    <h2>Karya per aspek <small id="uCount"></small></h2>
+    <div id="uList"></div>
+  </div>
+  <p class="hint" id="uMsg" role="status"></p>
+</section>
+
+<section class="view" id="v-rekap" hidden>
+  <div class="row" style="justify-content:space-between;margin-bottom:14px">
+    <h2 style="font-size:24px">Rekap penilaian tersimpan</h2>
+    <div class="row">
+      <select id="fSpa" aria-label="Filter mata kuliah" style="width:auto"></select>
+      <select id="fDosen" aria-label="Filter dosen pengampu" style="width:auto;max-width:280px"></select>
+      <button class="btn g" id="csvDl">Unduh CSV</button>
+      <button class="btn g" id="csvCopy">Salin CSV</button>
+    </div>
+  </div>
+  <p class="hint" id="storeInfo"></p>
+  <div class="scroll"><table class="t stack" id="rekapT"></table></div>
+  <div id="belumT" style="margin-top:16px"></div>
+</section>
+
+<section class="view" id="v-atur" hidden>
+  <div class="sec card">
+    <h2>Kode unggah per kelas <small>dibagikan dosen kepada mahasiswa</small></h2>
+    <p class="hint" style="margin-top:0">Mahasiswa hanya bisa mengunggah dan melihat karyanya bila memasukkan kode kelasnya. Kosongkan kode untuk menutup unggahan kelas itu.</p>
+    <div class="scroll"><table class="t" id="kodeT"></table></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="kodeSave">Simpan kode unggah</button></div>
+    <p class="hint" id="kodeMsg"></p>
+  </div>
+  <div class="sec card" id="drvCard">
+    <h2>Jembatan Google Drive prodi <small>khusus administrator</small></h2>
+    <p class="hint" style="margin-top:0">Berkas karya disimpan di server pindotutuko.id lalu diteruskan ke Drive <b>arsitektur@unmer.ac.id</b> melalui Google Apps Script yang dipasang di akun itu (berkas <span class="n">gas/Code.gs</span> di repo pindotutuko-hub/spa). Struktur: <span class="n">Folder induk / SPA II / 23043000003 - MOCHAMMAD ALFANSYAH / A05 - aspek - berkas</span>.</p>
+    <div class="f" style="margin-top:10px">
+      <label class="l">URL Web App Apps Script<input type="text" id="drvUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label class="l">Kata rahasia (SECRET)<input type="text" id="drvSecret" placeholder="kosongkan bila tidak diubah" autocomplete="off"></label>
+      <label class="l">Folder induk (tautan/ID, opsional)<input type="text" id="drvRoot" placeholder="https://drive.google.com/drive/folders/…"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="drvSave">Simpan</button><button class="btn g" id="drvTest">Simpan dan uji koneksi</button></div>
+    <p class="hint" id="drvMsg"></p>
+  </div>
+  <div class="sec card">
+    <h2>Daftar 15 aspek per mata kuliah</h2>
+    <div class="row"><label class="l" style="flex:1">Mata kuliah<select id="aSpa"></select></label></div>
+    <label class="l" style="margin-top:10px">Satu aspek per baris (tepat 15 baris)<textarea id="aText" style="min-height:360px"></textarea></label>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="aSave">Simpan aspek</button>
+      <button class="btn g" id="aDef">Kembalikan ke bawaan</button>
+    </div>
+    <p class="hint" id="aMsg"></p>
+  </div>
+</section>
+
+<style>
+.doc{max-width:760px}
+.doc h2{font-size:24px;margin:26px 0 8px}
+.doc h3{font-size:18px;margin:18px 0 6px}
+.doc p,.doc li{max-width:70ch}
+.doc table{border-collapse:collapse;margin:8px 0}
+.doc td,.doc th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+</style>
+<section class="view doc" id="v-panduan" hidden>
+  <h2 style="margin-top:0">Alur penilaian</h2>
+  <ol>
+    <li><b>Dosen pengampu</b> menetapkan <b>kode unggah</b> kelasnya di menu Pengaturan dan membagikannya kepada mahasiswa.</li>
+    <li><b>Mahasiswa</b> membuka <span class="n">pindotutuko.id/khusus/spa/</span> (tanpa login), memilih nama, mengisi kode kelas, lalu mengunggah gambar karya per aspek. Berkas disimpan di server dan diteruskan ke Google Drive prodi.</li>
+    <li><b>Dosen/reviewer</b> membuka menu <b>Penilaian</b>. Karya mahasiswa tampil di bawah tiap aspek. Skor hanya bisa dipilih pada aspek yang sudah ada karyanya.</li>
+    <li>Aspek tanpa karya ditandai <b>susulan</b> (otomatis tertera di rekap) dan tidak ikut dihitung. Setelah mahasiswa mengunggah susulan, dosen membuka kembali penilaian dari menu Rekap, memberi skor, lalu menyimpan ulang.</li>
+    <li>Bila ada berkas yang belum terkirim ke Drive (koneksi Google terputus), tombol <b>Kirim ulang karya ke Drive prodi</b> mengirimkannya lagi.</li>
+  </ol>
+  <h3>Akses</h3>
+  <p><b>Dosen</b> login dengan akun WordPress pindotutuko.id berperan <b>Penilaian SPA — Dosen</b> (diatur administrator di WP Admin → Pengguna): dapat menilai, melihat rekap, mengatur kode unggah dan aspek. <b>Mahasiswa</b> tidak perlu akun: cukup kode unggah kelas; mahasiswa tidak dapat melihat nilai maupun karya mahasiswa lain.</p>
+  <h2>Panduan penggunaan (dosen)</h2>
+  <ol>
+    <li>Pilih mata kuliah (SPA I–VI), kelas, lalu mahasiswa. NIM, nama, dan dosen pengampu terisi dari form Showcase. Pilih “Isi manual” bila mahasiswa belum ada di daftar.</li>
+    <li>Dosen pengampu otomatis menjadi reviewer; ganti lewat pilihan “Dosen lain” bila penilai berbeda.</li>
+    <li>Untuk tiap aspek, klik skor 1–10. Kartu nilai di kanan langsung menghitung nilai sementara.</li>
+    <li>Bila mahasiswa menyerahkan karya langsung kepada dosen, klik <b>Unggah karya (dosen)</b> pada aspek tersebut.</li>
+    <li>Isi aspek terbuka dan komentar bila ada, lalu klik <b>Simpan penilaian</b>. <b>Simpan rekap ke Drive</b> menaruh lembar rekap (.txt) di folder mahasiswa yang sama.</li>
+  </ol>
+  <h2>Dosen pengampu per kelas</h2>
+  <p>Sumber: SIAKAD, menu Data Kelas Sebaran (Jadwal), Prodi S1 Arsitektur, Semester Gasal 2026/2027, dicek 11 Desember 2026; cocok dengan form Showcase FORM.LADS.PSA. Pilih “Dosen lain” bila ada perubahan pengampu.</p>
+  <div class="scroll"><table class="t stack" id="dosenT"></table></div>
+  <h2>Skala Likert 1–10</h2>
+  <table><tr><th>Skor</th><th>Makna</th></tr>
+  <tr><td>1–2</td><td>Sangat kurang: aspek tidak/hampir tidak ditunjukkan</td></tr>
+  <tr><td>3–4</td><td>Kurang: ada, tetapi banyak kekeliruan mendasar</td></tr>
+  <tr><td>5–6</td><td>Cukup: memenuhi syarat minimum</td></tr>
+  <tr><td>7–8</td><td>Baik: tepat, lengkap, dan konsisten</td></tr>
+  <tr><td>9–10</td><td>Sangat baik: matang, inovatif, setara karya rujukan</td></tr></table>
+  <h2>Cara menghitung</h2>
+  <p>Nilai angka = rata-rata skor aspek yang sudah diisi × 10, dibulatkan ke bilangan bulat terdekat untuk menentukan huruf. Ke-15 aspek berbobot sama. Aspek terbuka ikut dihitung (jadi 16 aspek) hanya bila nama aspek dan skornya diisi. Selama belum ke-15 aspek dinilai, nilai berstatus <b>sementara</b>.</p>
+  <p>Huruf mengikuti Panduan Rentang Nilai pada FORM.LADS.PSA.02 apa adanya: 80–100 A+, 76–79 A-, 71–75 B+, 66–70 B, 63–65 B-, 60–62 C+, 56–59 C, 45–55 D. Panduan form tidak memuat rentang di bawah 45 dan tidak memuat huruf “A”; periksa kembali dengan pedoman akademik UNMER sebelum nilai dijadikan nilai akhir.</p>
+  <h2>Aspek per jenjang SPA</h2>
+  <p>Daftar 15 aspek tiap SPA adalah rubrik bawaan yang disusun berjenjang, dari bangunan sederhana (SPA I) hingga perancangan kawasan (SPA VI). Rubrik ini bukan kutipan RPS resmi: sesuaikan di menu Pengaturan agar cocok dengan CPMK/RPS tiap SPA. Perubahan berlaku untuk penilaian berikutnya; penilaian lama tetap menyimpan nama aspek saat dinilai.</p>
+  <h2>Penyimpanan dan batasan</h2>
+  <ul>
+    <li>Penilaian, kode unggah, dan aspek tersimpan di server pindotutuko.id (di luar folder publik), dengan riwayat 30 revisi terakhir. Bila dua dosen menyimpan bersamaan, perubahan digabung otomatis.</li>
+    <li>Berkas karya disimpan di server dan diteruskan ke Google Drive prodi <b>arsitektur@unmer.ac.id</b>, satu folder per SPA dan per mahasiswa. Menghapus berkas di aplikasi tidak menghapus salinannya di Drive.</li>
+    <li>Jenis berkas: JPG, PNG, WEBP, PDF; maksimal 25 MB per berkas (atau batas unggah server bila lebih kecil). Foto di atas 4 MB diperkecil otomatis menjadi sisi terpanjang 3000 px.</li>
+    <li>Satu dosen pengampu (reviewer) menghasilkan satu catatan per mahasiswa per SPA; menyimpan ulang memperbarui catatan itu.</li>
+    <li>Kode unggah hanya mencegah unggahan oleh pihak di luar kelas; mahasiswa sekelas yang tahu kode secara teknis dapat mengunggah atas nama teman. Dosen dapat menghapus berkas yang keliru.</li>
+  </ul>
+  <h2>Cara mengutip</h2>
+  <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/khusus/spa/</p>
+  <h2>Riwayat versi</h2>
+  <ul>
+    <li><b>1.0.0 — 11 Desember 2026.</b> Rilis pertama di pindotutuko.id: unggah karya mahasiswa per aspek dengan kode kelas, penilaian Likert 1–10 untuk 15 aspek + 1 aspek terbuka, status susulan, dosen pengampu sebagai reviewer (data SIAKAD 20261), rekap dan CSV, penerusan berkas ke Google Drive prodi.</li>
+  </ul>
+  <p class="hint">Dibuat oleh Pindo Tutuko</p>
+</section>
+</main>
+
+<div class="dlg" id="dlg" hidden><div class="card"><p id="dlgT" style="margin-top:0"></p><div class="row"><button class="btn r" id="dlgY">Hapus</button><button class="btn g" id="dlgN">Batal</button></div></div></div>
+
+<style>
+footer{border-top:1px solid var(--line);padding:16px max(4vw,16px);font-size:13px;color:var(--mute);text-align:center}
+</style>
+<footer>Dibuat oleh Pindo Tutuko · Laboratorium Kota dan Permukiman · Arsitektur UNMER Malang · <a href="https://pindotutuko.id/" style="color:inherit">Beranda pindotutuko.id</a></footer>
+
+<script>
+{
+/* Data kelas & aspek — sumber: form Showcase FORM.LADS.PSA (Drive) dan SIAKAD 20261 (dicek 11-12-2026) */
+const ROMAN=['I','II','III','IV','V','VI'];
+const FOKUS={I:'Fokus bawaan: bangunan sederhana skala kecil — ruang, bentuk, dan konstruksi dasar.',II:'Fokus bawaan: bangunan fungsi tunggal skala kecil–menengah — respons tapak dan iklim tropis.',III:'Fokus bawaan: bangunan fungsi majemuk bertingkat rendah — integrasi struktur dan utilitas.',IV:'Fokus bawaan: bangunan bertingkat menengah dalam konteks kawasan — pendekatan kontekstual dan berkelanjutan.',V:'Fokus bawaan: bangunan kompleks/bertingkat tinggi atau bentang lebar — integrasi teknologi bangunan.',VI:'Fokus bawaan: perancangan kawasan/kompleks terpadu — integrasi arsitektur dan kota.'};
+const DEF={
+I:['Pemahaman program ruang dan kebutuhan pengguna','Analisis tapak sederhana (orientasi, akses, matahari, angin)','Konsep perancangan dan gagasan bentuk','Organisasi ruang dan hubungan antarruang','Besaran ruang, dimensi, dan ergonomi','Komposisi massa, bentuk, dan proporsi','Prinsip estetika dasar (irama, keseimbangan, hierarki)','Pencahayaan dan penghawaan alami','Logika struktur dan konstruksi sederhana','Pemilihan dan pengolahan material','Kelengkapan gambar (situasi, denah, tampak, potongan)','Teknik gambar dan standar notasi','Presentasi visual (perspektif/3D, tata letak panel)','Maket / model studi','Komunikasi lisan dan argumentasi desain'],
+II:['Identifikasi masalah dan tujuan perancangan','Program ruang dan analisis aktivitas pengguna','Analisis tapak dan lingkungan sekitar','Konsep dan tema perancangan','Zoning dan organisasi ruang','Sirkulasi pengguna dan aksesibilitas','Tata massa dan bentuk bangunan','Respons iklim tropis (orientasi, pembayangan, ventilasi silang)','Sistem struktur dan konstruksi','Material dan ekspresi fasad','Ruang luar dan lansekap tapak','Kelengkapan dan ketepatan gambar arsitektur','Kualitas grafis dan tata letak presentasi','Maket / model 3D','Komunikasi lisan dan argumentasi desain'],
+III:['Rumusan permasalahan dan kriteria desain','Program ruang fungsi majemuk dan besaran ruang','Analisis tapak dan regulasi (KDB, KLB, GSB)','Konsep dan pendekatan perancangan','Organisasi ruang horizontal dan vertikal','Sirkulasi, aksesibilitas, dan jalur evakuasi','Bentuk, massa, dan karakter bangunan','Sistem struktur dan modul/grid','Utilitas bangunan (air bersih, air kotor, listrik)','Kenyamanan termal, pencahayaan, dan akustik','Material, fasad, dan detail arsitektural','Ruang luar, parkir, dan lansekap','Kelengkapan gambar pra-rancangan','Kualitas presentasi visual dan maket','Komunikasi lisan dan argumentasi desain'],
+IV:['Kajian konteks kawasan dan isu perancangan','Kajian preseden dan landasan teori','Program ruang dan kelayakan fungsi','Analisis tapak dan regulasi tata bangunan','Konsep kontekstual dan tema desain','Organisasi ruang dan efisiensi denah','Sirkulasi, transportasi vertikal, dan evakuasi','Gubahan massa dan hubungan dengan lingkungan sekitar','Sistem struktur bangunan bertingkat','Sistem utilitas dan proteksi kebakaran','Strategi bangunan hijau dan efisiensi energi','Fasad, material, dan detail','Kelengkapan gambar rancangan dan detail','Kualitas presentasi visual dan maket','Komunikasi lisan dan argumentasi desain'],
+V:['Perumusan masalah dan pendekatan perancangan','Kajian teori, preseden, dan standar tipologi','Program ruang kompleks dan besaran ruang','Analisis tapak, regulasi, dan dampak lingkungan','Konsep perancangan dan inovasi gagasan','Zonasi fungsi dan organisasi ruang','Sirkulasi kompleks, transportasi vertikal, dan keselamatan','Gubahan massa, bentuk, dan citra bangunan','Sistem struktur lanjut (bertingkat tinggi/bentang lebar)','Integrasi utilitas, MEP, dan proteksi kebakaran','Kinerja bangunan (energi, termal, cahaya, akustik)','Selubung bangunan, material, dan detail konstruksi','Kelengkapan dan ketepatan gambar teknis','Kualitas presentasi visual, model, dan 3D','Komunikasi lisan dan argumentasi desain'],
+VI:['Identifikasi isu kawasan dan rumusan masalah','Kajian teori, kebijakan, dan preseden kawasan','Analisis konteks kawasan (fisik, sosial, ekonomi, budaya)','Program kawasan dan komposisi fungsi','Konsep perancangan kawasan','Tata guna lahan dan intensitas (KDB, KLB, KDH)','Struktur ruang, jaringan jalan, dan sirkulasi','Ruang terbuka publik dan lansekap','Tata massa, figure-ground, dan citra kawasan','Rancangan bangunan utama (denah, tampak, potongan)','Integrasi infrastruktur dan utilitas kawasan','Keberlanjutan dan ketahanan lingkungan','Kelengkapan gambar kawasan dan bangunan','Kualitas presentasi visual dan maket kawasan','Komunikasi lisan dan argumentasi desain']};
+const D={PS:'Ir. PHILIPUS AGUS SUKANDAR, MT.',SD:'SEPTI DWI CAHYANI, ST., MT.',PT:'Prof. PINDO TUTUKO, ST., MT., Ph.D., PgDip.',SM:'SARI MAWADDAHNI, S.T., M.Ars.',NB:'Dr. Ir. NURHAMDOKO BONIFACIUS, MT.',EW:'Dr. Ir. ERLINA LAKSMIANI WAHJUTAMI, MT.',IS:'Dr. Ir. IMAM SANTOSO, MT.',DP:'Dr. DINA POERWONINGSIH, ST., MT.',RW:'Prof. Ir. RESPATI WIKANTIYOSO, MSA., Ph.D.',EN:'Dr. Ir. ERNA WINANSIH, M.T.',HB:'Ir. HERY BUDIYANTO, MSA., Ph.D.',RJ:'RAZQYAN MAS BIMATYUGRA JATI, S.T., Ars., M.Ars'};
+const R=(s,k,d,list)=>({spa:s,kelas:k,dosen:D[d],mhs:list.split(';').map(x=>{x=x.trim();return[x.slice(0,11),x.slice(12)]})});
+const KELAS=[
+R('I','A','PS','25043000003 MARKUS APRIYALDI PURNAMA'),
+R('I','B','SD','23043000012 SIMON SALMON NAWIPA'),
+R('II','A','PT','23043000003 MOCHAMMAD ALFANSYAH;23043000033 HAYDHAR YAHYA;25043000006 RISKA RAHMADANI;25043000012 APRIANDO RENYAAN;25043000014 MUKHAMMAD ARIF AFROKHU;25043000018 I DEWA GEDE MAHESA DEVYANDRA;25043000019 DEVALDO BOBO;25043000021 EZY PRAWATA;25043000023 NUDIA ADZROATUS SUKNA;25043000025 ZULFIKAR;25043000026 UMBU NDAMUNG KILIMANDU;25043000027 NUR SABILA EKA RAMADHANI;25043000030 IMANUEL DANIEL SIMON NYARO'),
+R('II','B','SM','25043000004 VAREL CANDY PERMANA;25043000005 CHITRY RAMBU IRU LEPA;25043000007 DIAJENG INDRI DEWI KUMALA;25043000009 RAFI HAMDANY;25043000010 AYLA NAZRA ANAISYA;25043000013 NOVA TRI ANGGIE WAHYUDI;25043000016 RESTU VIONA RAMBU HANA;25043000017 MUHAMMAD SURYA GYMNASTIAR;25043000020 TINO DOLA KALA;25043000022 DIDANE AN SYUHADA;25043000024 AQIS SEPTANIA UTARI;25043000031 FIRELLA OPPIE MEILANDRA'),
+R('II','E','SM','25043000001 FINIDA RUSYDINA;25043000002 TECA WIDYA NINGSIH;25043000015 SILVIANA KHOTIJAH'),
+R('III','A','NB','23043000027 ANDREW DOMINICEZ;24043000010 NIZAMUDIN SASCHA ARYASETA;24043000020 MUHAMMAD FARIS;24043000023 AHMAD FARIS ZAKARIYAH;24043000024 FAJAR DWI BAYU LAKSONO;24043000032 EXEL REGA HANDYAN;24043000043 FAUZAN SYIFAAL MOZA'),
+R('IV','A','EW','22043000052 NI PUTU EKA NIRMALA SANTI;24043000008 MUHAMMAD HISYAM WIBISONO;24043000012 LUNA MARSYA APRILIAN;24043000022 ASYURA BHIRAWANGGA TRI KUSUMA;24043000027 SUBHAN ZACKY;24043000035 JEREMY OCTORIO TRISTAN SURADILAGA;24043000038 STEFIANUS MARSCIANO SYARIADI;24043000041 YOELANDA GLORIA NETANELIYA;24043000042 YOGIK RAHMADI'),
+R('IV','B','IS','21043000028 DEVITSON DATU RIDDI;22043000039 ROSAMUSTIKA BII MENO;24043000011 RAHMADHANI NUR WAHIDAH;24043000015 HANIFAH NUR FADILAH FAHMA;24043000017 MUHAMMAD RAVI DANURGAVIN;24043000018 RAFA DIZZI MAHENDA VATRA;24043000028 DHUNIELL PEDROZA;24043000029 HAFIDH SIRAAJUDIN MUHADZAB;24043000031 ODISYA ZAHIDAN MAHESA SANTOSO;24043000039 MUHAMMAD HARIS EKO SAPUTRO'),
+R('IV','C','DP','22043000020 TRI SUCI RAMADANI;23043000015 COMARIUS BERE SERAN;24043000003 VANNY AMALIA CAHYONO;24043000006 JURLODI ARNOLDUS KLAU;24043000009 MELINA BERTHA ARYANINGSIH;24043000014 DWI ATIKA LARASATI;24043000021 GRASYA TANRIFENA;24043000025 ILHAM AINUL YAQIN;24043000033 MEY LIO NITA;24043000037 SILFA ALMUFIDDAH SYAL SABILLAH'),
+R('IV','E','DP','23043000039 AJI NUR PRAKOSO;24043000004 HAFIT MUHAJIRIN;24043000005 ELEN IGUSTI WULANDARI;24043000013 HILDA NILAM R. R.;24043000026 SHILVI ROHMATIKA'),
+R('V','A','RW','21043000013 STEFANUS MAYABUBUN;21043000032 LODI BALINGGA;22043000014 NABILA SHAFIYA CAYANING ASTUTI;22043000029 NATHANIA ANGELA JAMA;22043000051 MUHAMMAD IZZUDDIN;22043000057 BAMBANG SUPRIANSYAH;23043000006 NUR MAGHFIROH AL MASHURI;23043000011 CLARINTA CHRISTANTY;23043000016 ADVENTIA THESALONICA TUNARSONO;23043000029 RICARDUS SERATEKU EDONG;23043000031 INGGRID VARDAY NI AWER'),
+R('V','F','RW','26043000027 FERNANDO NGAMELUBUN;26043000029 LINTANG LATHIEFAH PUTRI;26043000030 MUHAMMAD ZUHDI'),
+R('VI','A','EN','22043000055 FAYYADH ABYAN MARI;23043000007 BOTINA ABUELGASEM ALI ALBAKOUSH;23043000014 MARIA BUYANDAYA DONGALEMBA;23043000017 FERDYAN ANGGORO JOYO;23043000018 AGNES RAHMI PUTRI ANANDA;23043000022 ADINDA LUTVIKA;23043000023 AGUS SUSANTO;23043000024 AMIROH INDA MILLATI;23043000040 NOFAL ALI AKBAR'),
+R('VI','B','HB','20043000036 DINDA HAPITIANI;21043000005 THEODORE LAUDATE LUDWIG WILMELRS LALELA;21043000014 HALID AULDRI RAMADHAN;22043000016 YUNUS ADITYA;22043000037 ARDIANSYAH BAHRI HAMISI;23043000019 KYLA LILIANDRA AZZAHRA;23043000020 INTAN MANGGARRANI GUNAWAN;23043000025 MUHAMMAD BACHTIAR SARIF HIDAYATULLAH;23043000035 KUMARA ARIAN NATHA;23043000036 CLARITA AJMI ZAQINAH;23043000044 ELIZABETH CHANTIKA'),
+R('VI','C','RJ','21043000041 APRION LALA PRAING;22043000032 ELLEN FADILATUNASUHA;22043000036 DONNER IBROHIM OTIAS NIBROOS;23043000002 NIQUEITA CHAMELIA PUTRI;23043000008 MUHAMMAD HABIB KHASFI KASFA;23043000021 ASFARA RABBANI PRIDYAPUTRA;23043000032 PATRISIUS UMBU KATANA DENA GABA;23043000038 MUHAMMAD ALIEF FALETEHAN;23043000041 ADE RIZKY DESEBRIYAN'),
+R('VI','E','HB','22043000004 INNAYAH KHUSNAWATI;23043000030 MUHAMMAD FAHAD'),
+R('VI','F','HB','25043000029 MOCH ADITYA HARI PRATAMA')];
+/* SIAKAD 20261 — Data Kelas Sebaran (Jadwal), Prodi S1 Arsitektur, dicek 11-12-2026: ruang ¦ jadwal ¦ peserta */
+const KODE={I:'4322205',II:'4322303',III:'4322403',IV:'4322503',V:'4322603',VI:'4322703'};
+const RJ='Rabu & Jumat 07:30–15:00';
+const INFO={'I-A':['PSA-ST302A',RJ,1],'I-B':['PSA-ST302B',RJ,1],'II-A':['Studio3.3A',RJ,13],'II-B':['Studio3.3B',RJ,12],'II-E':['FTJA 302','Rabu 15:10–18:00',3],'III-A':['FTJA3S2',RJ,7],'IV-A':['PSA-ST303A',RJ,9],'IV-B':['PSA-ST304B',RJ,10],'IV-C':['PSA-ST303C',RJ,10],'IV-E':['FTJA 303','Rabu 15:10–17:10',5],'V-A':['FTJA 303',RJ,11],'V-F':['PSA-ST304A','Rabu 15:10–18:00',3],'VI-A':['PSA-ST304A',RJ,9],'VI-B':['PSA-ST304C',RJ,11],'VI-C':['PSA-ST304D',RJ,9],'VI-E':['FTJA 304','Rabu 15:10–17:30',2],'VI-F':['PSA-ST307A','Senin 15:10–17:00',1]};
+const DOSEN=[...new Set(Object.values(D))].sort((a,b)=>a.replace(/^(Prof\.|Dr\.|Ir\.)\s*/g,'').replace(/^(Ir\.|Dr\.)\s*/,'').localeCompare(b.replace(/^(Prof\.|Dr\.|Ir\.)\s*/g,'').replace(/^(Ir\.|Dr\.)\s*/,'')));
+const SCALE=[[80,100,'A+'],[76,79,'A-'],[71,75,'B+'],[66,70,'B'],[63,65,'B-'],[60,62,'C+'],[56,59,'C'],[45,55,'D']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const slug=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'X';
+const huruf=n=>{if(n==null)return'';const r=Math.round(n);for(const[a,b,h]of SCALE)if(r>=a&&r<=b)return h;return r>100?'A+':'E'};
+
+
+/* ================= Penilaian SPA — mode server pindotutuko.id ================= */
+const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
+const VERSI='1.0.0';
+const DOSEN_MODE=!!(CFG?CFG.dosen:true);
+let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false};
+const aspek=s=>(aspekCfg[s]&&aspekCfg[s].length===15)?aspekCfg[s]:DEF[s];
+const S={spa:'II',kelas:'',scores:Array(15).fill(0),open:0,aspekSnap:null};
+const kKey=(spa,nim)=>`${spa}_${String(nim||'').replace(/[^0-9A-Za-z]/g,'')}`;
+const curK=()=>karya[kKey(S.spa,$('nim').value)];
+const hasKarya=i=>((curK()?.files?.[i])||[]).length>0;
+const isImg=f=>/^image\//.test(f.type||'');
+const fmtB=b=>b>1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
+
+/* ---------- API ---------- */
+async function api(ep,opt={}){
+  if(!CFG)throw{error:'Mode coba: tidak ada server.'};
+  const h=opt.headers||{};if(CFG.nonce)h['X-PT-Nonce']=CFG.nonce;
+  let r;try{r=await fetch(CFG.api+ep,{credentials:'same-origin',...opt,headers:h})}catch(e){throw{error:'Koneksi ke server terputus. Periksa internet lalu coba lagi.'}}
+  let j=null;try{j=await r.json()}catch{}
+  if(!r.ok)throw{status:r.status,...(j||{error:'Server menjawab '+r.status}),current:j&&j.current};
+  return j||{};
+}
+const qs=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v??'')).join('&');
+
+/* ---------- identitas & data kelas ---------- */
+$('spa').innerHTML=ROMAN.map(r=>`<option value="${r}">Studio Perancangan Arsitektur ${r}</option>`).join('');
+$('fSpa').innerHTML='<option value="">Semua SPA</option>'+ROMAN.map(r=>`<option value="${r}">SPA ${r}</option>`).join('');
+$('aSpa').innerHTML=ROMAN.map(r=>`<option value="${r}">SPA ${r}</option>`).join('');
+$('scaleT').innerHTML=SCALE.map(([a,b,h])=>`<tr data-h="${h}"><td>${a}–${b}</td><td>${h}</td></tr>`).join('');
+const kelasOf=d=>KELAS.filter(k=>k.dosen===d).map(k=>k.spa+'-'+k.kelas).join(', ');
+$('dosenSel').innerHTML='<option value="">— pilih dosen —</option>'+DOSEN.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')+'<option value="_">Dosen lain (ketik)</option>';
+$('fDosen').innerHTML='<option value="">Semua dosen pengampu</option>'+DOSEN.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+$('dosenT').innerHTML='<thead><tr><th>Dosen pengampu</th><th>Kelas SPA</th><th>Jumlah kelas</th></tr></thead><tbody>'+DOSEN.map(d=>`<tr><td>${esc(d)}</td><td>${esc(kelasOf(d))}</td><td class="r">${KELAS.filter(k=>k.dosen===d).length}</td></tr>`).join('')+'</tbody>';
+function setDosen(v){const known=DOSEN.includes(v);$('dosenSel').value=known?v:(v?'_':'');$('dosen').hidden=known||!v;$('dosen').value=v||''}
+$('dosenSel').onchange=()=>{const v=$('dosenSel').value;if(v==='_'){$('dosen').hidden=false;$('dosen').value='';$('dosen').focus()}else{$('dosen').hidden=true;$('dosen').value=v}loadExisting()};
+$('dosen').onchange=loadExisting;
+function fillKelas(){const ks=KELAS.filter(k=>k.spa===S.spa);$('kelas').innerHTML=ks.map(k=>`<option value="${k.kelas}">Kelas ${k.kelas}</option>`).join('')+'<option value="_">Kelas lain (manual)</option>';S.kelas=$('kelas').value;fillMhs()}
+function curKelas(){return KELAS.find(k=>k.spa===S.spa&&k.kelas===S.kelas)}
+function fillMhs(){const k=curKelas();$('mhs').innerHTML='<option value="">— pilih mahasiswa —</option>'+(k?k.mhs.map(([n,m])=>`<option value="${n}">${n} · ${esc(m)}</option>`).join(''):'')+'<option value="_">Isi manual</option>';setDosen(k?k.dosen:'');showInfo()}
+function showInfo(){const i=INFO[S.spa+'-'+S.kelas];$('fokus').textContent=`Kode MK ${KODE[S.spa]}`+(i?` · Kelas ${S.kelas} · ${i[1]} · ruang ${i[0]} · ${i[2]} peserta (SIAKAD 20261).`:'.')+' '+FOKUS[S.spa]+(aspekCfg[S.spa]?' Aspek telah disesuaikan di Pengaturan.':'')}
+function pickMhs(){const k=curKelas(),v=$('mhs').value,m=k&&k.mhs.find(x=>x[0]===v);$('nim').value=m?m[0]:'';$('nama').value=m?m[1]:'';loadExisting()}
+$('spa').onchange=()=>{S.spa=$('spa').value;S.aspekSnap=null;fillKelas();clearScores()};
+$('kelas').onchange=()=>{S.kelas=$('kelas').value;fillMhs();clearScores()};
+$('mhs').onchange=pickMhs;$('nim').onchange=loadExisting;
+
+/* ---------- aspek & skor ---------- */
+function likert(name,val,off){let h='';for(let i=1;i<=10;i++)h+=`<input type="radio" name="${name}" id="${name}-${i}" value="${i}"${val===i?' checked':''}${off?' disabled':''}><label for="${name}-${i}">${i}</label>`;return `<div class="lk${off?' off':''}" role="radiogroup">${h}</div><div class="sc"><span>Sangat kurang</span><span>Cukup</span><span>Sangat baik</span></div>`}
+const upRow=key=>`<div class="up"><button class="btn g" data-up="${key}">Unggah karya (dosen)</button></div>`;
+function renderAsp(){
+  const list=S.aspekSnap||aspek(S.spa);
+  $('aspList').innerHTML=list.map((a,i)=>`<div class="asp"><div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}</div><div class="kr" data-karya="${i}"></div>${likert('a'+i,S.scores[i],!hasKarya(i)&&!S.scores[i])}${upRow(i)}</div>`).join('');
+  const ow=$('openWrap');ow.querySelectorAll('.lk,.sc,.up,.kr').forEach(e=>e.remove());
+  ow.insertAdjacentHTML('beforeend','<div class="kr" data-karya="o"></div>'+likert('ao',S.open)+upRow('o'));
+  showInfo();renderKarya();calc();
+}
+function fileUrl(r,f,kode){return CFG?CFG.api+'berkas?'+qs({spa:r.spa,nim:r.nim,id:f.id,kelas:r.kelas||'',kode:kode||''}):''}
+function thumbs(r,files,asp,kode,canDel){
+  return files.map(f=>{const src=fileUrl(r,f,kode);
+    const pic=isImg(f)&&src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span class="doc">${esc((f.ext||f.name.split('.').pop()||'').toUpperCase().slice(0,4))}</span>`;
+    const dr=f.drive&&/^https:\/\//.test(f.drive)?`<a href="${esc(f.drive)}" target="_blank" rel="noopener" style="color:var(--blue)">di Drive</a>`:(f.driveErr?`<span style="color:var(--red)" title="${esc(f.driveErr)}">belum ke Drive</span>`:'');
+    return `<span class="th"><a href="${esc(src)}" target="_blank" rel="noopener">${pic}</a><span title="${esc(f.name)} · ${esc(f.waktu||'')}">${esc(f.name)}</span>${dr}${canDel?`<button data-kdel="${asp}|${esc(f.id)}">Hapus</button>`:''}</span>`}).join('');
+}
+function renderKarya(){
+  const k=curK();
+  document.querySelectorAll('#v-nilai [data-karya]').forEach(el=>{
+    const i=el.dataset.karya,f=(k&&k.files&&k.files[i])||[];
+    el.innerHTML=f.length?thumbs(k,f,i,'',false):(i==='o'||S.scores[+i]?'':`<span class="chip sus">Belum ada karya — susulan</span>`);
+  });
+}
+document.addEventListener('change',e=>{const t=e.target;if(t.type!=='radio')return;if(t.name==='ao')S.open=+t.value;else if(/^a\d+$/.test(t.name))S.scores[+t.name.slice(1)]=+t.value;else return;calc()});
+$('openName').oninput=calc;
+function calc(){
+  const f=S.scores.filter(v=>v>0),useOpen=S.open>0&&$('openName').value.trim(),all=useOpen?[...f,S.open]:f;
+  const n=f.length,sus=S.scores.filter((v,i)=>!v&&!hasKarya(i)).length;
+  $('aspCount').textContent=`${n}/15 dinilai`+(sus?` · ${sus} susulan`:'');$('gBar').style.width=(n/15*100)+'%';
+  if(!all.length){$('gNum').textContent='–';$('gLet').textContent='';$('gSt').textContent='Belum ada aspek yang dinilai'+(sus?` · ${sus} aspek menunggu susulan`:'');hl('');$('gMini').innerHTML='';return null}
+  const avg=all.reduce((a,b)=>a+b,0)/all.length,na=avg*10,h=huruf(na);
+  $('gNum').textContent=na.toFixed(1).replace('.',',');$('gLet').textContent=h;
+  $('gSt').textContent=(n<15?`Sementara — ${n} dari 15 aspek dinilai`:'Lengkap — 15 aspek dinilai')+(sus?` · ${sus} aspek menunggu susulan`:'')+(useOpen?' + aspek terbuka':'')+(h==='E'?' · di luar panduan form':'');
+  hl(h);const cnt=Array(10).fill(0);all.forEach(v=>cnt[v-1]++);const mx=Math.max(...cnt);
+  $('gMini').innerHTML=cnt.map((c,i)=>`<div><span>${i+1}</span><span class="b"><i style="width:${mx?c/mx*100:0}%"></i></span><em>${c||''}</em></div>`).reverse().join('');
+  return{na,h,avg,n,sus};
+}
+function hl(h){document.querySelectorAll('#scaleT tr').forEach(r=>r.classList.toggle('on',r.dataset.h===h))}
+
+/* ---------- simpan penilaian ---------- */
+const recId=()=>`${S.spa}_${slug($('nim').value||$('nama').value)}_${slug($('dosen').value)}`;
+function collect(){
+  const c=calc();
+  return{id:recId(),spa:S.spa,kelas:S.kelas==='_'?'':S.kelas,nim:$('nim').value.trim(),nama:$('nama').value.trim(),dosen:$('dosen').value.trim(),
+    aspek:S.aspekSnap||aspek(S.spa),skor:S.scores.slice(),openName:$('openName').value.trim(),openSkor:S.open,komentar:$('komentar').value.trim(),
+    susulan:S.scores.map((v,i)=>!v&&!hasKarya(i)?i+1:0).filter(Boolean),nilai:c?Math.round(c.na*10)/10:null,huruf:c?c.h:'',terisi:c?c.n:0,
+    waktu:new Date().toLocaleString('id-ID'),oleh:CFG?CFG.user:''};
+}
+function applyRec(r){
+  S.spa=r.spa;$('spa').value=r.spa;fillKelas();
+  if(r.kelas){S.kelas=r.kelas;$('kelas').value=r.kelas;fillMhs()}
+  $('mhs').value=[...$('mhs').options].some(o=>o.value===r.nim)?r.nim:'_';
+  $('nim').value=r.nim;$('nama').value=r.nama;setDosen(r.dosen);
+  S.scores=(r.skor||[]).slice(0,15);while(S.scores.length<15)S.scores.push(0);
+  S.open=r.openSkor||0;$('openName').value=r.openName||'';$('komentar').value=r.komentar||'';S.aspekSnap=r.aspek||null;renderAsp();
+}
+function loadExisting(){const r=records[recId()];if(r){applyRec(r);msg('Penilaian sebelumnya dimuat untuk diperbarui.')}else clearScores();if(CFG&&$('nim').value)refreshKarya()}
+function clearScores(){S.scores=Array(15).fill(0);S.open=0;S.aspekSnap=null;$('openName').value='';$('komentar').value='';renderAsp()}
+function msg(t,bad){const m=$('saveMsg');m.textContent=t;m.style.color=bad?'var(--red)':'var(--ok)'}
+function valid(){
+  if(!$('nama').value.trim()&&!$('nim').value.trim()){msg('Pilih atau isi mahasiswa terlebih dahulu.',1);return false}
+  if(!$('dosen').value.trim()){msg('Pilih dosen pengampu terlebih dahulu.',1);$('dosenSel').focus();return false}
+  return true;
+}
+const payload=()=>({penilaian:records,config:{aspek:aspekCfg,kode:kodeCfg}});
+async function pushAll(tries=2){
+  if(!CFG){LS.set('spa-records',records);LS.set('spa-aspek',aspekCfg);LS.set('spa-kode',kodeCfg);return'local'}
+  try{const j=await api('save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev,data:payload()})});rev=j.rev;$('storeInfo').textContent=`Tersimpan di server pindotutuko.id · revisi ${rev}.`;return'server'}
+  catch(e){
+    if(e.status===409&&e.current&&tries>1){ // gabungkan perubahan dosen lain lalu coba lagi
+      const cur=e.current.data||{},base={...(cur.penilaian||{})};rev=e.current.rev;
+      pendingIds.forEach(id=>{if(records[id])base[id]=records[id];else delete base[id]});records=base;
+      aspekCfg={...(cur.config?.aspek||{}),...aspekCfg};kodeCfg={...(cur.config?.kode||{}),...kodeCfg};
+      return pushAll(tries-1);
+    }
+    throw e;
+  }
+}
+let pendingIds=[];
+async function commit(ids){pendingIds=ids;try{return await pushAll()}finally{pendingIds=[]}}
+$('save').onclick=async()=>{
+  if(!valid())return;const r=collect();records[r.id]=r;
+  try{const w=await commit([r.id]);msg(`Tersimpan ${r.waktu} — ${r.nama||r.nim}: ${r.nilai??'–'} (${r.huruf||'–'})${r.terisi<15?', status sementara':''}${r.susulan.length?`, ${r.susulan.length} aspek susulan`:''}.`+(w==='local'?' (mode coba: tersimpan di peramban ini)':''));renderRekap()}
+  catch(e){msg('Gagal menyimpan: '+(e.error||'')+(e.status===401?' — silakan login ulang.':''),1)}
+};
+$('reset').onclick=()=>{$('mhs').value='';$('nim').value='';$('nama').value='';clearScores();msg('')};
+
+/* ---------- karya (dosen) ---------- */
+async function refreshKarya(){
+  if(!CFG)return;const nim=$('nim').value;if(!nim)return;
+  try{const j=await api('karya?'+qs({spa:S.spa,nim,kelas:S.kelas}));if(j.karya)karya[kKey(S.spa,nim)]=j.karya;else delete karya[kKey(S.spa,nim)];renderAsp()}catch(e){}
+}
+const picker=document.createElement('input');picker.type='file';picker.multiple=true;picker.accept='image/jpeg,image/png,image/webp,application/pdf';
+let upCtx=null;
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.up;if(k==null)return;if(!valid())return;
+  const list=S.aspekSnap||aspek(S.spa);upCtx={who:'dosen',spa:S.spa,kelas:S.kelas==='_'?'':S.kelas,nim:$('nim').value.trim(),nama:$('nama').value.trim(),aspek:k,label:k==='o'?($('openName').value.trim()||'Aspek terbuka'):list[+k],kode:'',out:msg};
+  if(!upCtx.nim){msg('NIM wajib diisi untuk mengunggah karya.',1);return}picker.value='';picker.click()});
+picker.onchange=()=>uploadFiles([...picker.files],upCtx);
+
+/* Perkecil foto besar di peramban sebelum diunggah (sisi terpanjang 3000 px, JPEG 0,85). */
+async function shrink(f){
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<4*1048576)return f;
+  try{const bm=await createImageBitmap(f);const sc=Math.min(1,3000/Math.max(bm.width,bm.height));
+    const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!b||b.size>=f.size)return f;
+    return new File([b],f.name.replace(/\.(png|webp|jpe?g)$/i,'')+'.jpg',{type:'image/jpeg'});}catch{return f}
+}
+async function uploadFiles(files,ctx){
+  if(!files.length||!ctx)return;
+  if(!CFG){ctx.out('Mode coba: unggah hanya berjalan di pindotutuko.id.',1);return}
+  const max=CFG.maxup||25*1048576;let ok=0;
+  for(let f of files){
+    if(!/\.(jpe?g|png|webp|pdf)$/i.test(f.name)){ctx.out(`${f.name}: jenis berkas harus JPG, PNG, WEBP, atau PDF.`,1);continue}
+    f=await shrink(f);
+    if(f.size>max){ctx.out(`${f.name} (${fmtB(f.size)}) melebihi batas ${fmtB(max)}.`,1);continue}
+    ctx.out(`Mengunggah ${f.name} (${fmtB(f.size)})…`);
+    const fd=new FormData();for(const k of ['spa','kelas','nim','nama','aspek','label','kode'])fd.append(k,ctx[k]||'');fd.append('file',f,f.name);
+    try{const j=await api('unggah',{method:'POST',body:fd});karya[kKey(ctx.spa,ctx.nim)]=j.karya;ok++;
+      if(j.file&&j.file.driveErr)ctx.out(`${f.name} tersimpan di server; belum terkirim ke Drive (${j.file.driveErr}). Dosen dapat mengirim ulang nanti.`,1);}
+    catch(e){ctx.out(`${f.name}: ${e.error||'gagal diunggah'}`,1)}
+  }
+  if(ok)ctx.out(`${ok} berkas tersimpan.`+(ctx.who==='mhs'?' Dosen sudah dapat menilai aspek ini.':''));
+  renderU();renderAsp();
+}
+
+/* ---------- kirim ulang ke Drive & rekap ---------- */
+$('copyDrive').onclick=async e=>{
+  const b=e.target;if(!CFG){$('copyMsg').textContent='Mode coba: tidak ada server.';return}
+  b.disabled=true;$('copyMsg').textContent='Mengirim berkas yang belum ada di Drive…';
+  const label={};ROMAN.forEach(r=>{label[r]={...aspek(r)}});
+  try{let tot=0,gag=[],sisa=0;do{const j=await api('sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({label})});karya=j.karya||karya;tot+=j.tersalin;gag=j.gagal||[];sisa=j.sisa;if(gag.length)break}while(sisa>0);
+    $('copyMsg').textContent=`${tot} berkas terkirim ke Drive prodi.`+(gag.length?` Gagal: ${gag.slice(0,3).join('; ')}`:'')+(sisa?` ${sisa} berkas menunggu.`:'');renderAsp()}
+  catch(err){$('copyMsg').textContent=err.error||'Gagal.'}
+  b.disabled=false;
+};
+$('driveRekap').onclick=async e=>{
+  if(!valid())return;const b=e.target;b.disabled=true;b.textContent='Menyimpan ke Drive…';
+  try{const r=collect();const j=await api('rekap-drive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({spa:r.spa,nim:r.nim,nama:r.nama,teks:rekapText(r)})});
+    msg('Rekap tersimpan di folder mahasiswa di Google Drive prodi.');if(j.url&&/^https:\/\//.test(j.url))$('saveMsg').insertAdjacentHTML('beforeend',` <a href="${esc(j.url)}" target="_blank" rel="noopener">Buka rekap</a>`)}
+  catch(err){msg(err.error||'Gagal menyimpan ke Drive.',1)}
+  b.disabled=false;b.textContent='Simpan rekap ke Drive';
+};
+
+/* ---------- rekap ---------- */
+function rekapText(r){
+  const L=[`REKAP PENILAIAN SHOWCASE — Studio Perancangan Arsitektur ${r.spa}`,'Semester Gasal 2026/2027 · Program Studi Arsitektur UNMER Malang','',
+  `NIM            : ${r.nim}`,`Nama           : ${r.nama}`,`Kelas          : ${r.kelas||'-'}`,`Dosen pengampu : ${r.dosen} (reviewer)`,`Waktu          : ${r.waktu}`,'','Skor aspek (Likert 1–10):'];
+  r.aspek.forEach((a,i)=>L.push(`${String(i+1).padStart(2,'0')}. ${a}: ${r.skor[i]||'-'}`));
+  if(r.openName)L.push(`16. [Aspek terbuka] ${r.openName}: ${r.openSkor||'-'}`);
+  L.push('',`Nilai angka    : ${r.nilai??'-'}`,`Nilai huruf    : ${r.huruf||'-'}${r.terisi<15?' (sementara, '+r.terisi+'/15 aspek)':''}`,...((r.susulan||[]).length?[`Susulan karya  : aspek ${r.susulan.join(', ')}`]:[]),'',`Komentar: ${r.komentar||'-'}`);
+  const k=karya[kKey(r.spa,r.nim)],fl=k?Object.entries(k.files||{}).flatMap(([i,a])=>a.filter(f=>f.drive).map(f=>`${i==='o'?'16':String(+i+1).padStart(2,'0')} · ${f.name}: ${f.drive}`)):[];
+  if(fl.length)L.push('','Berkas karya di Google Drive:',...fl);
+  L.push('','Dibuat oleh Pindo Tutuko — Penilaian SPA v'+VERSI);return L.join('\n');
+}
+const rows=()=>Object.values(records).filter(r=>(!$('fSpa').value||r.spa===$('fSpa').value)&&(!$('fDosen').value||r.dosen===$('fDosen').value)).sort((a,b)=>(a.spa+a.kelas+a.nim).localeCompare(b.spa+b.kelas+b.nim));
+function csv(){
+  const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const head=['SPA','Kelas','NIM','Nama','Dosen pengampu (reviewer)',...Array.from({length:15},(_,i)=>'A'+(i+1)),'Aspek terbuka','Skor terbuka','Nilai angka','Huruf','Aspek terisi','Aspek susulan','Komentar','Waktu'];
+  return [head.map(q).join(','),...rows().map(r=>[r.spa,r.kelas,r.nim,r.nama,r.dosen,...r.skor.map(v=>v||''),r.openName,r.openSkor||'',r.nilai,r.huruf,r.terisi,(r.susulan||[]).join(' '),r.komentar,r.waktu].map(q).join(','))].join('\n');
+}
+function renderRekap(){
+  const rs=rows();
+  $('rekapT').innerHTML=rs.length?`<thead><tr><th>SPA</th><th>Kelas</th><th>NIM</th><th>Nama</th><th>Dosen pengampu</th><th>Karya</th><th>Terisi</th><th>Susulan</th><th>Nilai</th><th>Huruf</th><th>Aksi</th></tr></thead><tbody>`+
+    rs.map(r=>{const k=karya[kKey(r.spa,r.nim)],nk=k?Object.keys(k.files||{}).filter(i=>i!=='o'&&(k.files[i]||[]).length).length:0;
+      return `<tr><td>${esc(r.spa)}</td><td>${esc(r.kelas)}</td><td>${esc(r.nim)}</td><td>${esc(r.nama)}</td><td>${esc(r.dosen)}</td><td class="r">${nk}/15</td><td class="r">${esc(r.terisi)}/15</td><td>${(r.susulan||[]).length?`<span class="chip sus">${esc(r.susulan.length)} aspek</span>`:'–'}</td><td class="r">${esc(r.nilai??'–')}</td><td>${esc(r.huruf)}</td><td><button class="lnk" data-open="${esc(r.id)}">Buka</button> · <button class="lnk" data-del="${esc(r.id)}" style="color:var(--red)">Hapus</button></td></tr>`}).join('')+'</tbody>'
+    :'<tbody><tr><td class="empty">Belum ada penilaian tersimpan.</td></tr></tbody>';
+  renderBelum();
+}
+/* Mahasiswa yang sudah mengunggah tetapi belum dinilai. */
+function renderBelum(){
+  const sudah=new Set(Object.values(records).map(r=>kKey(r.spa,r.nim)));
+  const bl=Object.values(karya).filter(k=>!sudah.has(kKey(k.spa,k.nim))&&(!$('fSpa').value||k.spa===$('fSpa').value)).sort((a,b)=>(a.spa+a.nim).localeCompare(b.spa+b.nim));
+  $('belumT').innerHTML=bl.length?'<p class="hint" style="margin:0 0 6px">Sudah mengunggah karya, belum dinilai:</p>'+bl.map(k=>`<button class="chip" data-nilai="${esc(k.spa)}|${esc(k.kelas||'')}|${esc(k.nim)}">SPA ${esc(k.spa)}-${esc(k.kelas||'?')} · ${esc(k.nim)} ${esc(k.nama||'')}</button>`).join(' '):'';
+}
+$('belumT').onclick=e=>{const v=e.target.dataset.nilai;if(!v)return;const[sp,kl,nim]=v.split('|');S.spa=sp;$('spa').value=sp;fillKelas();if(kl&&[...$('kelas').options].some(o=>o.value===kl)){S.kelas=kl;$('kelas').value=kl;fillMhs()}$('mhs').value=nim;pickMhs();show('nilai')};
+$('fSpa').onchange=renderRekap;$('fDosen').onchange=renderRekap;
+let pendingDel=null;
+$('rekapT').onclick=e=>{
+  const o=e.target.dataset.open,d=e.target.dataset.del;
+  if(o&&records[o]){applyRec(records[o]);show('nilai');refreshKarya();msg('Penilaian dimuat. Ubah lalu simpan ulang.')}
+  if(d&&records[d]){pendingDel=d;$('dlgT').textContent=`Hapus penilaian ${records[d].nama||records[d].nim} (SPA ${records[d].spa}, ${records[d].dosen})? Berkas karya tidak ikut terhapus.`;$('dlg').hidden=false;$('dlgN').focus()}
+};
+$('dlgN').onclick=()=>{$('dlg').hidden=true;pendingDel=null};
+$('dlgY').onclick=async()=>{const d=pendingDel;$('dlg').hidden=true;if(!d)return;const bak=records[d];delete records[d];try{await commit([d])}catch(e){records[d]=bak;$('storeInfo').textContent='Gagal menghapus: '+(e.error||'')}renderRekap()};
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('csvDl').onclick=()=>download(`Rekap_Penilaian_SPA${$('fSpa').value?'_'+$('fSpa').value:''}.csv`,'﻿'+csv(),'text/csv');
+$('csvCopy').onclick=async e=>{try{await navigator.clipboard.writeText(csv());e.target.textContent='CSV disalin'}catch{e.target.textContent='Gagal menyalin'}};
+$('dlOne').onclick=()=>{if(!valid())return;const r=collect();download(`Rekap_SPA${r.spa}_${r.nim||slug(r.nama)}.txt`,rekapText(r),'text/plain')};
+
+/* ---------- unggah karya mahasiswa ---------- */
+const U={spa:'II',kelas:'',nim:'',nama:'',kode:''};
+$('uSpa').innerHTML=ROMAN.map(r=>`<option value="${r}">Studio Perancangan Arsitektur ${r}</option>`).join('');$('uSpa').value='II';
+function uFillKelas(){const ks=KELAS.filter(k=>k.spa===U.spa);$('uKelas').innerHTML=ks.map(k=>`<option value="${k.kelas}">Kelas ${k.kelas}</option>`).join('');U.kelas=$('uKelas').value;uFillMhs()}
+function uFillMhs(){const k=KELAS.find(k=>k.spa===U.spa&&k.kelas===U.kelas);$('uMhs').innerHTML='<option value="">— pilih nama Anda —</option>'+(k?k.mhs.map(([n,m])=>`<option value="${n}">${n} · ${esc(m)}</option>`).join(''):'');U.nim='';U.nama='';renderU()}
+$('uSpa').onchange=()=>{U.spa=$('uSpa').value;uFillKelas()};
+$('uKelas').onchange=()=>{U.kelas=$('uKelas').value;uFillMhs()};
+$('uMhs').onchange=()=>{const k=KELAS.find(k=>k.spa===U.spa&&k.kelas===U.kelas),m=k&&k.mhs.find(x=>x[0]===$('uMhs').value);U.nim=m?m[0]:'';U.nama=m?m[1]:'';uLoad()};
+$('uKode').onchange=()=>{U.kode=$('uKode').value.trim().toUpperCase();try{sessionStorage.setItem('spa-kode',U.kode)}catch{}uLoad()};
+const uMsg=(t,bad)=>{const m=$('uMsg');m.textContent=t;m.style.color=bad?'var(--red)':'var(--ok)'};
+let uOk=false;
+async function uLoad(){
+  uOk=false;if(!U.nim){renderU();return}
+  if(!CFG){uOk=true;renderU();return}
+  if(!U.kode&&!DOSEN_MODE){uMsg('Isi kode unggah kelas dari dosen pengampu.',1);renderU();return}
+  try{const j=await api('karya?'+qs({spa:U.spa,nim:U.nim,kelas:U.kelas,kode:U.kode}));uOk=true;if(j.karya)karya[kKey(U.spa,U.nim)]=j.karya;else delete karya[kKey(U.spa,U.nim)];uMsg('')}
+  catch(e){uMsg(e.error||'Gagal memuat data.',1)}
+  renderU();
+}
+function renderU(){
+  const k=KELAS.find(k=>k.spa===U.spa&&k.kelas===U.kelas);
+  $('uInfo').textContent=k?`Dosen pengampu: ${k.dosen} · Kode MK ${KODE[U.spa]}`:'';
+  if(!U.nim||!uOk){$('uList').innerHTML=`<p class="empty">${U.nim?'Masukkan kode unggah kelas yang benar untuk mulai mengunggah.':'Pilih nama Anda dan isi kode unggah kelas untuk mulai mengunggah.'}</p>`;$('uCount').textContent='';return}
+  const rec=karya[kKey(U.spa,U.nim)],list=aspek(U.spa);let n=0;
+  $('uList').innerHTML=list.map((a,i)=>{const f=(rec&&rec.files&&rec.files[i])||[];if(f.length)n++;
+    return `<div class="asp"><div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}</div><div class="kr">${f.length?thumbs(rec,f,i,U.kode,true):'<span class="chip sus">Belum diunggah — susulan</span>'}</div><div class="up"><button class="btn${f.length?' g':''}" data-uu="${i}">${f.length?'Tambah berkas':'Unggah karya'}</button></div></div>`}).join('');
+  $('uCount').textContent=`${n}/15 aspek sudah ada karya`+(n<15?` · ${15-n} susulan`:'');
+}
+const upick=document.createElement('input');upick.type='file';upick.multiple=true;upick.accept='image/jpeg,image/png,image/webp,application/pdf';
+let uIdx=null;
+$('uList').addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.dataset.uu!=null){uIdx=t.dataset.uu;upick.value='';upick.click();return}
+  if(t.dataset.kdel){const[asp,id]=t.dataset.kdel.split('|');t.disabled=true;
+    try{const fd=new FormData();Object.entries({spa:U.spa,kelas:U.kelas,nim:U.nim,aspek:asp,id,kode:U.kode}).forEach(([k,v])=>fd.append(k,v));
+      const j=await api('hapus',{method:'POST',body:fd});karya[kKey(U.spa,U.nim)]=j.karya;uMsg('Berkas dihapus dari aplikasi.'+(j.drive?' Salinan di Drive prodi tetap disimpan.':''));renderU()}
+    catch(err){uMsg(err.error||'Gagal menghapus.',1);t.disabled=false}}
+});
+upick.onchange=()=>uploadFiles([...upick.files],{who:'mhs',spa:U.spa,kelas:U.kelas,nim:U.nim,nama:U.nama,aspek:uIdx,label:aspek(U.spa)[+uIdx],kode:U.kode,out:uMsg});
+
+/* ---------- pengaturan ---------- */
+function renderKode(){
+  $('kodeT').innerHTML='<thead><tr><th>Kelas</th><th>Dosen pengampu</th><th>Kode unggah</th></tr></thead><tbody>'+KELAS.map(k=>{const id=k.spa+'-'+k.kelas;
+    return `<tr><td>SPA ${id}</td><td>${esc(k.dosen)}</td><td><input type="text" data-kode="${id}" value="${esc(kodeCfg[id]||'')}" maxlength="12" style="max-width:150px;text-transform:uppercase"> <button class="lnk" data-gen="${id}">Buat acak</button></td></tr>`}).join('')+'</tbody>';
+}
+$('kodeT').onclick=e=>{const id=e.target.dataset.gen;if(!id)return;const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';const a=new Uint32Array(6);crypto.getRandomValues(a);a.forEach(v=>s+=c[v%c.length]);$('kodeT').querySelector(`[data-kode="${id}"]`).value=s};
+$('kodeSave').onclick=async()=>{
+  $('kodeT').querySelectorAll('[data-kode]').forEach(i=>{const v=i.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(v)kodeCfg[i.dataset.kode]=v;else delete kodeCfg[i.dataset.kode]});
+  try{await commit([]);$('kodeMsg').textContent='Kode unggah tersimpan. Bagikan kode kelas kepada mahasiswa.';$('kodeMsg').style.color='var(--ok)';renderKode()}
+  catch(e){$('kodeMsg').textContent='Gagal menyimpan: '+(e.error||'');$('kodeMsg').style.color='var(--red)'}
+};
+function showAsp(){$('aText').value=aspek($('aSpa').value).join('\n');$('aMsg').textContent=aspekCfg[$('aSpa').value]?'Memakai aspek yang disesuaikan.':'Memakai aspek bawaan.'}
+$('aSpa').onchange=showAsp;
+$('aSave').onclick=async()=>{const l=$('aText').value.split('\n').map(s=>s.trim()).filter(Boolean);if(l.length!==15){$('aMsg').textContent=`Harus tepat 15 aspek (sekarang ${l.length}).`;return}
+  aspekCfg[$('aSpa').value]=l;try{await commit([]);showAsp();if($('aSpa').value===S.spa&&!S.aspekSnap)renderAsp()}catch(e){$('aMsg').textContent='Gagal menyimpan: '+(e.error||'')}};
+$('aDef').onclick=async()=>{delete aspekCfg[$('aSpa').value];try{await commit([])}catch(e){}showAsp();if($('aSpa').value===S.spa&&!S.aspekSnap)renderAsp()};
+$('drvSave').onclick=async e=>{
+  const uji=e.target.dataset.uji==='1';$('drvMsg').textContent=uji?'Menguji koneksi ke Google Drive…':'Menyimpan…';
+  try{const j=await api('drive-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:$('drvUrl').value.trim(),secret:$('drvSecret').value.trim(),root:($('drvRoot').value.match(/folders\/([\w-]+)/)||[,$('drvRoot').value.trim()])[1],uji})});
+    $('drvSecret').value='';driveInfo.aktif=j.aktif;$('drvMsg').textContent=(j.aktif?'Jembatan Drive aktif.':'Jembatan Drive belum aktif (URL dan kata rahasia wajib).')+(j.uji?(j.uji==='ok'?' Uji koneksi berhasil: berkas uji dibuat di folder “_uji koneksi”.':' Uji gagal: '+j.uji):'')}
+  catch(err){$('drvMsg').textContent=err.error||'Gagal.'}
+};
+$('drvTest').onclick=()=>{$('drvSave').dataset.uji='1';$('drvSave').click();$('drvSave').dataset.uji=''};
+
+/* ---------- tab & peran ---------- */
+function show(v){document.querySelectorAll('nav button[data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(v==='rekap')renderRekap();try{history.replaceState(null,'','#'+v)}catch{}}
+document.querySelector('nav').onclick=e=>{if(e.target.dataset.v)show(e.target.dataset.v)};
+function akun(){
+  const el=$('akun');
+  if(!CFG){el.innerHTML='<span>Mode coba (tanpa server)</span>';return}
+  el.innerHTML=(CFG.user?`<span>${esc(CFG.user)}</span> · <a href="${esc(CFG.logout)}">Keluar</a>`:`<a href="${esc(CFG.login)}">Login dosen</a>`)+` · <a href="${esc(CFG.home)}">Beranda</a>`;
+}
+
+/* ---------- mulai ---------- */
+(async()=>{
+  try{U.kode=sessionStorage.getItem('spa-kode')||''}catch{}$('uKode').value=U.kode;
+  akun();$('versi').textContent=VERSI;
+  if(!DOSEN_MODE){document.querySelectorAll('[data-dosen]').forEach(b=>b.hidden=true);show('unggah')}
+  else{const h=(location.hash||'').slice(1);show(['unggah','nilai','rekap','atur','panduan'].includes(h)?h:'nilai')}
+  if(!(CFG&&CFG.admin))$('drvCard').hidden=true;
+  $('spa').value=S.spa;fillKelas();uFillKelas();showAsp();renderKode();
+  if(!CFG){records=LS.get('spa-records',{});aspekCfg=LS.get('spa-aspek',{});kodeCfg=LS.get('spa-kode',{});$('storeInfo').textContent='Mode coba: data hanya tersimpan di peramban ini.';renderAsp();renderRekap();return}
+  if(DOSEN_MODE){
+    try{const j=await api('data');rev=j.rev;records=j.data?.penilaian||{};aspekCfg=j.data?.config?.aspek||{};kodeCfg=j.data?.config?.kode||{};karya=j.karya||{};driveInfo=j.drive||driveInfo;
+      $('storeInfo').textContent=`Data server pindotutuko.id · revisi ${rev}${j.at?' · '+new Date(j.at).toLocaleString('id-ID'):''}${j.by?' oleh '+j.by:''}. Drive prodi: ${driveInfo.aktif?'tersambung':'belum diatur'}.`;
+      showAsp();renderKode();renderAsp();renderRekap();renderU();}
+    catch(e){$('storeInfo').textContent='Gagal memuat data server: '+(e.error||'');msg('Gagal memuat data server: '+(e.error||''),1)}
+  }
+})();
+
+}
+</script>
+</body>
+</html>

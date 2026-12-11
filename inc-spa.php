@@ -1,0 +1,641 @@
+<?php
+/**
+ * Penilaian Studio Perancangan Arsitektur (SPA I–VI) — /khusus/spa/
+ * Showcase Prodi Arsitektur UNMER Malang.
+ * Antarmuka: ~/khusus-apps/spa/index.html ; data: ~/khusus-data/spa/ (di luar public_html).
+ *
+ * Akses:
+ *  - Mahasiswa (tanpa login): menu Unggah karya, dengan kode unggah kelas dari dosen.
+ *  - spa_view / spa_edit (peran "Penilaian SPA — Dosen"): menilai, rekap, pengaturan.
+ *  - Administrator: memasang berkas aplikasi dan mengatur jembatan Google Drive.
+ * Berkas karya disimpan di server lalu diteruskan ke Google Drive prodi (arsitektur@unmer.ac.id)
+ * melalui Google Apps Script (lihat gas/Code.gs di repo pindotutuko-hub/spa).
+ *
+ * Dibuat oleh Pindo Tutuko.
+ *
+ * @package pindotutuko
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+define( 'PT_SPA_APP', dirname( untrailingslashit( ABSPATH ), 2 ) . '/khusus-apps/spa' );
+define( 'PT_SPA_DATA', dirname( untrailingslashit( ABSPATH ), 2 ) . '/khusus-data/spa' );
+define( 'PT_SPA_MAXB', 25 * 1024 * 1024 );
+
+/* ---------------- peran ---------------- */
+add_action(
+	'init',
+	function () {
+		if ( get_option( 'pt_spa_roles_v' ) === '1' ) {
+			return;
+		}
+		if ( ! get_role( 'spa_dosen' ) ) {
+			add_role( 'spa_dosen', 'Penilaian SPA — Dosen', array( 'read' => true, 'spa_view' => true, 'spa_edit' => true ) );
+		}
+		$admin = get_role( 'administrator' );
+		if ( $admin ) {
+			$admin->add_cap( 'spa_view' );
+			$admin->add_cap( 'spa_edit' );
+		}
+		update_option( 'pt_spa_roles_v', '1' );
+	},
+	6
+);
+
+add_filter(
+	'login_redirect',
+	function ( $to, $req, $user ) {
+		if ( $user instanceof WP_User && ! user_can( $user, 'edit_posts' ) && user_can( $user, 'spa_view' ) && ! user_can( $user, 'iamon_view' ) && ! user_can( $user, 'jurnal_view' ) && ! user_can( $user, 'mintakat_view' ) ) {
+			return ( $req && false !== strpos( $req, '/khusus/' ) ) ? $req : home_url( '/khusus/spa/' );
+		}
+		return $to;
+	},
+	23,
+	3
+);
+
+/* ---------------- rute ---------------- */
+add_action( 'init', 'pt_spa_route', 96 );
+function pt_spa_route() {
+	$path = wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH );
+	if ( ! is_string( $path ) || ! preg_match( '#^/khusus/spa(/.*)?$#', $path, $m ) ) {
+		return;
+	}
+	$rest = isset( $m[1] ) ? $m[1] : '';
+	nocache_headers();
+	header( 'X-Robots-Tag: noindex, nofollow' );
+	header( 'Cache-Control: no-store, private' );
+	if ( '' === $rest ) {
+		wp_safe_redirect( home_url( '/khusus/spa/' ), 301 );
+		exit;
+	}
+	if ( preg_match( '#^/api/(.*)$#', $rest, $a ) ) {
+		pt_spa_api( $a[1] );
+	}
+	$f = ltrim( $rest, '/' );
+	if ( '' !== $f && 'index.html' !== $f ) {
+		status_header( 404 );
+		exit;
+	}
+	pt_spa_index();
+}
+
+function pt_spa_json( $v, $code = 200 ) {
+	status_header( $code );
+	header( 'Content-Type: application/json; charset=utf-8' );
+	echo wp_json_encode( $v );
+	exit;
+}
+function pt_spa_dosen() {
+	return is_user_logged_in() && current_user_can( 'spa_view' );
+}
+function pt_spa_nonce_ok() {
+	$n = isset( $_SERVER['HTTP_X_PT_NONCE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_PT_NONCE'] ) ) : '';
+	return (bool) wp_verify_nonce( $n, 'pt_spa' );
+}
+function pt_spa_need_dosen( $edit = false ) {
+	if ( ! is_user_logged_in() ) {
+		pt_spa_json( array( 'error' => 'Silakan login sebagai dosen.' ), 401 );
+	}
+	if ( ! current_user_can( $edit ? 'spa_edit' : 'spa_view' ) ) {
+		pt_spa_json( array( 'error' => 'Akun Anda tidak punya akses penilaian SPA.' ), 403 );
+	}
+	if ( $edit && ! pt_spa_nonce_ok() ) {
+		pt_spa_json( array( 'error' => 'Sesi kedaluwarsa. Muat ulang halaman.' ), 403 );
+	}
+}
+
+/* ---------------- penyimpanan JSON ---------------- */
+function pt_spa_read( $name ) {
+	$p = PT_SPA_DATA . '/' . $name . '.json';
+	$d = is_file( $p ) ? json_decode( (string) file_get_contents( $p ), true ) : null;
+	if ( ! is_array( $d ) ) {
+		$d = array( 'rev' => 0, 'at' => '', 'by' => '', 'data' => array() );
+	}
+	if ( ! isset( $d['data'] ) || ! is_array( $d['data'] ) ) {
+		$d['data'] = array();
+	}
+	return $d;
+}
+/* Ubah berkas JSON secara atomik di bawah kunci; $fn menerima data dan mengembalikan data baru atau WP_Error. */
+function pt_spa_ubah( $name, $fn, $by = '' ) {
+	if ( ! is_dir( PT_SPA_DATA ) ) {
+		wp_mkdir_p( PT_SPA_DATA );
+	}
+	$fh = fopen( PT_SPA_DATA . '/.lock', 'c' );
+	if ( ! $fh || ! flock( $fh, LOCK_EX ) ) {
+		return new WP_Error( 'sibuk', 'Server sibuk, coba lagi.' );
+	}
+	$cur = pt_spa_read( $name );
+	$new = call_user_func( $fn, $cur['data'], (int) $cur['rev'] );
+	if ( is_wp_error( $new ) ) {
+		flock( $fh, LOCK_UN );
+		fclose( $fh );
+		return $new;
+	}
+	$p = PT_SPA_DATA . '/' . $name . '.json';
+	if ( is_file( $p ) && 'penilaian' === $name ) {
+		copy( $p, PT_SPA_DATA . '/riwayat-' . gmdate( 'Ymd-His' ) . '-r' . (int) $cur['rev'] . '.json' );
+		$old = glob( PT_SPA_DATA . '/riwayat-*.json' );
+		if ( is_array( $old ) && count( $old ) > 30 ) {
+			sort( $old );
+			foreach ( array_slice( $old, 0, count( $old ) - 30 ) as $o ) {
+				unlink( $o );
+			}
+		}
+	}
+	$out = array( 'rev' => (int) $cur['rev'] + 1, 'at' => gmdate( 'c' ), 'by' => $by, 'data' => $new );
+	$js  = wp_json_encode( $out );
+	$wr  = ( false !== $js ) ? file_put_contents( $p . '.tmp', $js ) : false;
+	if ( false === $wr || $wr !== strlen( $js ) || ! rename( $p . '.tmp', $p ) ) {
+		@unlink( $p . '.tmp' );
+		flock( $fh, LOCK_UN );
+		fclose( $fh );
+		return new WP_Error( 'tulis', 'Server gagal menulis data (ruang disk?). Data lama tetap utuh.' );
+	}
+	flock( $fh, LOCK_UN );
+	fclose( $fh );
+	return $out;
+}
+
+/* Kunci SPA_NIM; SPA romawi I–VI. */
+function pt_spa_ok_spa( $s ) {
+	return in_array( $s, array( 'I', 'II', 'III', 'IV', 'V', 'VI' ), true );
+}
+function pt_spa_key( $spa, $nim ) {
+	return $spa . '_' . preg_replace( '/[^0-9A-Za-z]/', '', $nim );
+}
+/* Kode unggah kelas yang ditetapkan dosen (config.kode["II-A"]). */
+function pt_spa_kode_ok( $spa, $kelas, $kode ) {
+	$cfg = pt_spa_read( 'penilaian' );
+	$k   = isset( $cfg['data']['config']['kode'][ $spa . '-' . $kelas ] ) ? (string) $cfg['data']['config']['kode'][ $spa . '-' . $kelas ] : '';
+	return '' !== $k && hash_equals( strtoupper( $k ), strtoupper( trim( (string) $kode ) ) );
+}
+/* Mahasiswa: kode kelas benar. Dosen: selalu boleh. */
+function pt_spa_boleh_mhs( $spa, $kelas, $kode ) {
+	return pt_spa_dosen() || pt_spa_kode_ok( $spa, $kelas, $kode );
+}
+
+/* ---------------- Google Drive (jembatan Apps Script) ---------------- */
+function pt_spa_drive_cfg() {
+	$c = get_option( 'pt_spa_drive', array() );
+	return is_array( $c ) ? $c : array();
+}
+function pt_spa_drive_kirim( $folders, $name, $mime, $bytes ) {
+	$c = pt_spa_drive_cfg();
+	if ( empty( $c['url'] ) || empty( $c['secret'] ) ) {
+		return new WP_Error( 'drive', 'Jembatan Google Drive belum diatur.' );
+	}
+	$r = wp_remote_post(
+		$c['url'],
+		array(
+			'timeout'     => 90,
+			'redirection' => 5,
+			'headers'     => array( 'Content-Type' => 'application/json' ),
+			'body'        => wp_json_encode(
+				array(
+					'secret'  => $c['secret'],
+					'root'    => isset( $c['root'] ) ? $c['root'] : '',
+					'folders' => array_values( $folders ),
+					'name'    => $name,
+					'mime'    => $mime,
+					'data'    => base64_encode( $bytes ), // phpcs:ignore
+				)
+			),
+		)
+	);
+	if ( is_wp_error( $r ) ) {
+		return $r;
+	}
+	$j = json_decode( (string) wp_remote_retrieve_body( $r ), true );
+	if ( ! is_array( $j ) || empty( $j['ok'] ) || empty( $j['url'] ) ) {
+		return new WP_Error( 'drive', is_array( $j ) && ! empty( $j['error'] ) ? (string) $j['error'] : 'Jawaban Apps Script tidak dikenali (HTTP ' . wp_remote_retrieve_response_code( $r ) . ').' );
+	}
+	return array( 'id' => (string) $j['id'], 'url' => esc_url_raw( (string) $j['url'] ) );
+}
+function pt_spa_folder_mhs( $spa, $nim, $nama ) {
+	$n = trim( preg_replace( '#[/\\\\]+#', '-', ( $nim ? $nim . ' - ' : '' ) . $nama ) );
+	return array( 'SPA ' . $spa, '' !== $n ? $n : 'Tanpa nama' );
+}
+
+/* ---------------- API ---------------- */
+function pt_spa_api( $ep ) {
+	$ep  = trim( (string) $ep, '/' );
+	$met = isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : 'GET';
+	$g   = function ( $k ) {
+		return isset( $_REQUEST[ $k ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $k ] ) ) : ''; // phpcs:ignore
+	};
+
+	/* Dosen: semua penilaian + konfigurasi + karya. */
+	if ( 'data' === $ep && 'GET' === $met ) {
+		pt_spa_need_dosen();
+		$p = pt_spa_read( 'penilaian' );
+		$k = pt_spa_read( 'karya' );
+		$c = pt_spa_drive_cfg();
+		pt_spa_json(
+			array(
+				'rev'   => $p['rev'],
+				'at'    => $p['at'],
+				'by'    => $p['by'],
+				'data'  => $p['data'],
+				'karya' => $k['data'],
+				'drive' => array( 'aktif' => ! empty( $c['url'] ) && ! empty( $c['secret'] ), 'root' => isset( $c['root'] ) ? $c['root'] : '' ),
+			)
+		);
+	}
+
+	/* Dosen: simpan penilaian & konfigurasi (dengan cek revisi). */
+	if ( 'save' === $ep && 'POST' === $met ) {
+		pt_spa_need_dosen( true );
+		$raw = (string) file_get_contents( 'php://input' );
+		if ( strlen( $raw ) > 8 * 1024 * 1024 ) {
+			pt_spa_json( array( 'error' => 'Data terlalu besar.' ), 413 );
+		}
+		$in = json_decode( $raw, true );
+		if ( ! is_array( $in ) || ! isset( $in['data'] ) || ! is_array( $in['data'] ) ) {
+			pt_spa_json( array( 'error' => 'Format data tidak valid.' ), 400 );
+		}
+		$rev  = isset( $in['rev'] ) ? (int) $in['rev'] : -1;
+		$data = $in['data'];
+		$pen  = array();
+		foreach ( ( isset( $data['penilaian'] ) && is_array( $data['penilaian'] ) ? $data['penilaian'] : array() ) as $id => $r ) {
+			if ( is_array( $r ) && preg_match( '/^[A-Za-z0-9_-]{3,120}$/', (string) $id ) && isset( $r['spa'] ) && pt_spa_ok_spa( $r['spa'] ) ) {
+				$pen[ $id ] = $r;
+			}
+		}
+		$cfg = isset( $data['config'] ) && is_array( $data['config'] ) ? $data['config'] : array();
+		$res = pt_spa_ubah(
+			'penilaian',
+			function ( $cur, $crev ) use ( $rev, $pen, $cfg ) {
+				if ( $crev !== $rev ) {
+					return new WP_Error( 'conflict', 'conflict' );
+				}
+				return array( 'penilaian' => (object) $pen, 'config' => (object) $cfg );
+			},
+			wp_get_current_user()->display_name
+		);
+		if ( is_wp_error( $res ) ) {
+			if ( 'conflict' === $res->get_error_code() ) {
+				$cur = pt_spa_read( 'penilaian' );
+				pt_spa_json( array( 'error' => 'conflict', 'current' => $cur ), 409 );
+			}
+			pt_spa_json( array( 'error' => $res->get_error_message() ), 500 );
+		}
+		pt_spa_json( array( 'ok' => true, 'rev' => $res['rev'], 'at' => $res['at'], 'by' => $res['by'] ) );
+	}
+
+	/* Mahasiswa/dosen: karya satu mahasiswa. */
+	if ( 'karya' === $ep && 'GET' === $met ) {
+		$spa = $g( 'spa' );
+		$nim = $g( 'nim' );
+		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim ) {
+			pt_spa_json( array( 'error' => 'Parameter tidak lengkap.' ), 400 );
+		}
+		if ( ! pt_spa_boleh_mhs( $spa, $g( 'kelas' ), $g( 'kode' ) ) ) {
+			pt_spa_json( array( 'error' => 'Kode unggah kelas salah atau belum ditetapkan dosen.' ), 403 );
+		}
+		$k   = pt_spa_read( 'karya' );
+		$key = pt_spa_key( $spa, $nim );
+		pt_spa_json( array( 'karya' => isset( $k['data'][ $key ] ) ? $k['data'][ $key ] : null ) );
+	}
+
+	/* Unggah satu berkas karya untuk satu aspek. */
+	if ( 'unggah' === $ep && 'POST' === $met ) {
+		$spa   = $g( 'spa' );
+		$kelas = $g( 'kelas' );
+		$nim   = preg_replace( '/[^0-9A-Za-z]/', '', $g( 'nim' ) );
+		$nama  = $g( 'nama' );
+		$asp   = $g( 'aspek' );
+		$label = $g( 'label' );
+		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim || ! preg_match( '/^(0|[1-9]|1[0-4]|o)$/', $asp ) ) {
+			pt_spa_json( array( 'error' => 'Data unggahan tidak lengkap.' ), 400 );
+		}
+		if ( ! pt_spa_boleh_mhs( $spa, $kelas, $g( 'kode' ) ) ) {
+			pt_spa_json( array( 'error' => 'Kode unggah kelas salah atau belum ditetapkan dosen.' ), 403 );
+		}
+		if ( pt_spa_dosen() && ! pt_spa_nonce_ok() ) {
+			pt_spa_json( array( 'error' => 'Sesi kedaluwarsa. Muat ulang halaman.' ), 403 );
+		}
+		if ( empty( $_FILES['file'] ) || ! empty( $_FILES['file']['error'] ) || ! is_uploaded_file( $_FILES['file']['tmp_name'] ) ) {
+			pt_spa_json( array( 'error' => 'Berkas tidak diterima server (mungkin melebihi batas unggah ' . size_format( wp_max_upload_size() ) . ').' ), 400 );
+		}
+		$fl   = $_FILES['file'];
+		$size = (int) $fl['size'];
+		if ( $size <= 0 || $size > PT_SPA_MAXB ) {
+			pt_spa_json( array( 'error' => 'Ukuran berkas maksimal 25 MB.' ), 413 );
+		}
+		$orig = sanitize_file_name( basename( (string) $fl['name'] ) );
+		$ext  = strtolower( pathinfo( $orig, PATHINFO_EXTENSION ) );
+		$okx  = array(
+			'jpg'  => 'image/jpeg',
+			'jpeg' => 'image/jpeg',
+			'png'  => 'image/png',
+			'webp' => 'image/webp',
+			'pdf'  => 'application/pdf',
+		);
+		if ( ! isset( $okx[ $ext ] ) ) {
+			pt_spa_json( array( 'error' => 'Jenis berkas harus JPG, PNG, WEBP, atau PDF.' ), 415 );
+		}
+		$mime = $okx[ $ext ];
+		$head = (string) file_get_contents( $fl['tmp_name'], false, null, 0, 12 );
+		$sig  = ( 'pdf' === $ext && 0 === strpos( $head, '%PDF' ) ) || ( 'png' === $ext && 0 === strpos( $head, "\x89PNG" ) ) || ( in_array( $ext, array( 'jpg', 'jpeg' ), true ) && 0 === strpos( $head, "\xFF\xD8" ) ) || ( 'webp' === $ext && 'WEBP' === substr( $head, 8, 4 ) );
+		if ( ! $sig ) {
+			pt_spa_json( array( 'error' => 'Isi berkas tidak sesuai jenisnya.' ), 415 );
+		}
+		$id  = strtolower( wp_generate_password( 16, false ) );
+		$dir = PT_SPA_DATA . '/karya/' . $spa . '/' . $nim;
+		if ( ! is_dir( $dir ) ) {
+			wp_mkdir_p( $dir );
+		}
+		$dest = $dir . '/' . $id . '.' . $ext;
+		if ( ! move_uploaded_file( $fl['tmp_name'], $dest ) ) {
+			pt_spa_json( array( 'error' => 'Server gagal menyimpan berkas.' ), 500 );
+		}
+		$ent = array(
+			'id'    => $id,
+			'name'  => $orig,
+			'type'  => $mime,
+			'size'  => $size,
+			'ext'   => $ext,
+			'waktu' => wp_date( 'd/m/Y H:i' ),
+			'oleh'  => pt_spa_dosen() ? 'dosen' : 'mahasiswa',
+			'drive' => '',
+		);
+		/* Teruskan ke Google Drive prodi (bila jembatan aktif). */
+		$an  = 'o' === $asp ? 'A16' : 'A' . str_pad( (string) ( (int) $asp + 1 ), 2, '0', STR_PAD_LEFT );
+		$nm  = substr( trim( $an . ' - ' . preg_replace( '#[/\\\\]+#', '-', $label ) ), 0, 90 ) . ' - ' . $orig;
+		$drv = pt_spa_drive_kirim( pt_spa_folder_mhs( $spa, $nim, $nama ), $nm, $mime, (string) file_get_contents( $dest ) );
+		if ( ! is_wp_error( $drv ) ) {
+			$ent['drive'] = $drv['url'];
+		} else {
+			$ent['driveErr'] = $drv->get_error_message();
+		}
+		$key = pt_spa_key( $spa, $nim );
+		$res = pt_spa_ubah(
+			'karya',
+			function ( $cur ) use ( $key, $spa, $kelas, $nim, $nama, $asp, $ent ) {
+				$r = isset( $cur[ $key ] ) && is_array( $cur[ $key ] ) ? $cur[ $key ] : array( 'files' => array() );
+				$r['spa']   = $spa;
+				$r['kelas'] = $kelas;
+				$r['nim']   = $nim;
+				$r['nama']  = $nama;
+				if ( ! isset( $r['files'][ $asp ] ) || ! is_array( $r['files'][ $asp ] ) ) {
+					$r['files'][ $asp ] = array();
+				}
+				$r['files'][ $asp ][] = $ent;
+				$r['diperbarui']      = wp_date( 'd/m/Y H:i' );
+				$cur[ $key ]          = $r;
+				return $cur;
+			},
+			pt_spa_dosen() ? wp_get_current_user()->display_name : 'mahasiswa ' . $nim
+		);
+		if ( is_wp_error( $res ) ) {
+			@unlink( $dest );
+			pt_spa_json( array( 'error' => $res->get_error_message() ), 500 );
+		}
+		pt_spa_json( array( 'ok' => true, 'file' => $ent, 'karya' => $res['data'][ $key ] ) );
+	}
+
+	/* Hapus satu berkas (mahasiswa dengan kode kelas, atau dosen). */
+	if ( 'hapus' === $ep && 'POST' === $met ) {
+		$spa = $g( 'spa' );
+		$nim = preg_replace( '/[^0-9A-Za-z]/', '', $g( 'nim' ) );
+		$asp = $g( 'aspek' );
+		$fid = preg_replace( '/[^a-z0-9]/', '', $g( 'id' ) );
+		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim || '' === $fid ) {
+			pt_spa_json( array( 'error' => 'Parameter tidak lengkap.' ), 400 );
+		}
+		if ( ! pt_spa_boleh_mhs( $spa, $g( 'kelas' ), $g( 'kode' ) ) ) {
+			pt_spa_json( array( 'error' => 'Kode unggah kelas salah.' ), 403 );
+		}
+		if ( pt_spa_dosen() && ! pt_spa_nonce_ok() ) {
+			pt_spa_json( array( 'error' => 'Sesi kedaluwarsa. Muat ulang halaman.' ), 403 );
+		}
+		$key   = pt_spa_key( $spa, $nim );
+		$found = null;
+		$res   = pt_spa_ubah(
+			'karya',
+			function ( $cur ) use ( $key, $asp, $fid, &$found ) {
+				if ( ! isset( $cur[ $key ]['files'][ $asp ] ) ) {
+					return new WP_Error( 'nf', 'Berkas tidak ditemukan.' );
+				}
+				$keep = array();
+				foreach ( $cur[ $key ]['files'][ $asp ] as $f ) {
+					if ( isset( $f['id'] ) && $f['id'] === $fid ) {
+						$found = $f;
+					} else {
+						$keep[] = $f;
+					}
+				}
+				if ( ! $found ) {
+					return new WP_Error( 'nf', 'Berkas tidak ditemukan.' );
+				}
+				$cur[ $key ]['files'][ $asp ] = $keep;
+				return $cur;
+			},
+			pt_spa_dosen() ? wp_get_current_user()->display_name : 'mahasiswa ' . $nim
+		);
+		if ( is_wp_error( $res ) ) {
+			pt_spa_json( array( 'error' => $res->get_error_message() ), 'nf' === $res->get_error_code() ? 404 : 500 );
+		}
+		@unlink( PT_SPA_DATA . '/karya/' . $spa . '/' . $nim . '/' . $fid . '.' . $found['ext'] );
+		pt_spa_json( array( 'ok' => true, 'karya' => $res['data'][ $key ], 'drive' => $found['drive'] ) );
+	}
+
+	/* Tampilkan berkas karya (gambar/PDF). */
+	if ( 'berkas' === $ep && 'GET' === $met ) {
+		$spa = $g( 'spa' );
+		$nim = preg_replace( '/[^0-9A-Za-z]/', '', $g( 'nim' ) );
+		$fid = preg_replace( '/[^a-z0-9]/', '', $g( 'id' ) );
+		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim || '' === $fid || ! pt_spa_boleh_mhs( $spa, $g( 'kelas' ), $g( 'kode' ) ) ) {
+			status_header( 403 );
+			exit;
+		}
+		$k = pt_spa_read( 'karya' );
+		$f = null;
+		foreach ( (array) ( isset( $k['data'][ pt_spa_key( $spa, $nim ) ]['files'] ) ? $k['data'][ pt_spa_key( $spa, $nim ) ]['files'] : array() ) as $arr ) {
+			foreach ( (array) $arr as $x ) {
+				if ( isset( $x['id'] ) && $x['id'] === $fid ) {
+					$f = $x;
+				}
+			}
+		}
+		$p = $f ? PT_SPA_DATA . '/karya/' . $spa . '/' . $nim . '/' . $fid . '.' . $f['ext'] : '';
+		if ( ! $f || ! is_file( $p ) ) {
+			status_header( 404 );
+			exit;
+		}
+		status_header( 200 );
+		header( 'Content-Type: ' . $f['type'] );
+		header( 'Content-Length: ' . filesize( $p ) );
+		header( 'Content-Disposition: inline; filename="' . rawurlencode( $f['name'] ) . '"' );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Cache-Control: private, max-age=86400' );
+		readfile( $p );
+		exit;
+	}
+
+	/* Dosen: kirim ulang ke Drive berkas yang belum tersalin (maks. 10 per panggilan). */
+	if ( 'sync' === $ep && 'POST' === $met ) {
+		pt_spa_need_dosen( true );
+		$k     = pt_spa_read( 'karya' );
+		$label = json_decode( (string) file_get_contents( 'php://input' ), true );
+		$label = is_array( $label ) && isset( $label['label'] ) && is_array( $label['label'] ) ? $label['label'] : array();
+		$done  = array();
+		$fail  = array();
+		$sisa  = 0;
+		foreach ( $k['data'] as $key => $r ) {
+			foreach ( (array) $r['files'] as $asp => $arr ) {
+				foreach ( (array) $arr as $f ) {
+					if ( ! empty( $f['drive'] ) ) {
+						continue;
+					}
+					if ( count( $done ) + count( $fail ) >= 10 ) {
+						$sisa++;
+						continue;
+					}
+					$p  = PT_SPA_DATA . '/karya/' . $r['spa'] . '/' . $r['nim'] . '/' . $f['id'] . '.' . $f['ext'];
+					$an = 'o' === (string) $asp ? 'A16' : 'A' . str_pad( (string) ( (int) $asp + 1 ), 2, '0', STR_PAD_LEFT );
+					$lb = isset( $label[ $r['spa'] ][ $asp ] ) ? sanitize_text_field( (string) $label[ $r['spa'] ][ $asp ] ) : '';
+					$dv = is_file( $p ) ? pt_spa_drive_kirim( pt_spa_folder_mhs( $r['spa'], $r['nim'], $r['nama'] ), substr( trim( $an . ' - ' . $lb ), 0, 90 ) . ' - ' . $f['name'], $f['type'], (string) file_get_contents( $p ) ) : new WP_Error( 'hilang', 'Berkas server hilang.' );
+					if ( is_wp_error( $dv ) ) {
+						$fail[] = $f['name'] . ': ' . $dv->get_error_message();
+					} else {
+						$done[ $key . '|' . $asp . '|' . $f['id'] ] = $dv['url'];
+					}
+				}
+			}
+		}
+		if ( $done ) {
+			pt_spa_ubah(
+				'karya',
+				function ( $cur ) use ( $done ) {
+					foreach ( $done as $ref => $url ) {
+						list( $key, $asp, $fid ) = explode( '|', $ref );
+						if ( isset( $cur[ $key ]['files'][ $asp ] ) ) {
+							foreach ( $cur[ $key ]['files'][ $asp ] as $i => $f ) {
+								if ( $f['id'] === $fid ) {
+									$cur[ $key ]['files'][ $asp ][ $i ]['drive'] = $url;
+									unset( $cur[ $key ]['files'][ $asp ][ $i ]['driveErr'] );
+								}
+							}
+						}
+					}
+					return $cur;
+				},
+				wp_get_current_user()->display_name
+			);
+		}
+		pt_spa_json( array( 'ok' => true, 'tersalin' => count( $done ), 'gagal' => $fail, 'sisa' => $sisa, 'karya' => pt_spa_read( 'karya' )['data'] ) );
+	}
+
+	/* Dosen: simpan lembar rekap penilaian ke folder mahasiswa di Drive. */
+	if ( 'rekap-drive' === $ep && 'POST' === $met ) {
+		pt_spa_need_dosen( true );
+		$in = json_decode( (string) file_get_contents( 'php://input' ), true );
+		if ( ! is_array( $in ) || ! pt_spa_ok_spa( isset( $in['spa'] ) ? $in['spa'] : '' ) || empty( $in['teks'] ) ) {
+			pt_spa_json( array( 'error' => 'Data rekap tidak lengkap.' ), 400 );
+		}
+		$nim = preg_replace( '/[^0-9A-Za-z]/', '', isset( $in['nim'] ) ? (string) $in['nim'] : '' );
+		$dv  = pt_spa_drive_kirim( pt_spa_folder_mhs( $in['spa'], $nim, sanitize_text_field( (string) $in['nama'] ) ), 'Rekap Penilaian SPA ' . $in['spa'] . ' - ' . $nim . '.txt', 'text/plain', (string) $in['teks'] );
+		if ( is_wp_error( $dv ) ) {
+			pt_spa_json( array( 'error' => $dv->get_error_message() ), 502 );
+		}
+		pt_spa_json( array( 'ok' => true, 'url' => $dv['url'] ) );
+	}
+
+	/* Administrator: atur jembatan Google Drive. */
+	if ( 'drive-set' === $ep && 'POST' === $met ) {
+		if ( ! current_user_can( 'manage_options' ) || ! pt_spa_nonce_ok() ) {
+			pt_spa_json( array( 'error' => 'Khusus administrator.' ), 403 );
+		}
+		$in  = json_decode( (string) file_get_contents( 'php://input' ), true );
+		$cur = pt_spa_drive_cfg();
+		$url = isset( $in['url'] ) ? esc_url_raw( trim( (string) $in['url'] ) ) : '';
+		if ( '' !== $url && ! preg_match( '#^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$#', $url ) ) {
+			pt_spa_json( array( 'error' => 'URL harus alamat Web App Apps Script (https://script.google.com/macros/s/…/exec).' ), 400 );
+		}
+		$new = array(
+			'url'    => $url,
+			'secret' => isset( $in['secret'] ) && '' !== $in['secret'] ? sanitize_text_field( (string) $in['secret'] ) : ( isset( $cur['secret'] ) ? $cur['secret'] : '' ),
+			'root'   => isset( $in['root'] ) ? preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $in['root'] ) : '',
+		);
+		update_option( 'pt_spa_drive', $new, false );
+		$tes = array( 'aktif' => ! empty( $new['url'] ) && ! empty( $new['secret'] ) );
+		if ( $tes['aktif'] && ! empty( $in['uji'] ) ) {
+			$dv          = pt_spa_drive_kirim( array( '_uji koneksi' ), 'uji-koneksi-' . gmdate( 'Ymd-His' ) . '.txt', 'text/plain', 'Uji koneksi aplikasi Penilaian SPA dari pindotutuko.id' );
+			$tes['uji']  = is_wp_error( $dv ) ? $dv->get_error_message() : 'ok';
+			$tes['url']  = is_wp_error( $dv ) ? '' : $dv['url'];
+		}
+		pt_spa_json( array( 'ok' => true ) + $tes );
+	}
+
+	/* Administrator: pasang index.html dari unggahan. */
+	if ( 'pasang' === $ep && 'POST' === $met ) {
+		if ( ! current_user_can( 'manage_options' ) || ! pt_spa_nonce_ok() ) {
+			pt_spa_json( array( 'error' => 'Khusus administrator.' ), 403 );
+		}
+		$done = array();
+		foreach ( $_FILES as $fl ) {
+			$name = isset( $fl['name'] ) ? basename( (string) $fl['name'] ) : '';
+			if ( 'index.html' !== $name || ! empty( $fl['error'] ) || ! is_uploaded_file( $fl['tmp_name'] ) ) {
+				continue;
+			}
+			if ( ! is_dir( PT_SPA_APP ) ) {
+				wp_mkdir_p( PT_SPA_APP );
+			}
+			if ( is_file( PT_SPA_APP . '/index.html' ) ) {
+				copy( PT_SPA_APP . '/index.html', PT_SPA_APP . '/index.html.bak-' . gmdate( 'Ymd-His' ) );
+			}
+			if ( move_uploaded_file( $fl['tmp_name'], PT_SPA_APP . '/index.html' ) ) {
+				$done[] = $name;
+			}
+		}
+		if ( $done ) {
+			if ( ! is_dir( PT_SPA_DATA ) ) {
+				wp_mkdir_p( PT_SPA_DATA );
+			}
+			@file_put_contents( PT_SPA_DATA . '/pasang.log', gmdate( 'c' ) . "\t" . wp_get_current_user()->user_login . "\t" . implode( ',', $done ) . "\n", FILE_APPEND );
+		}
+		pt_spa_json( array( 'ok' => true, 'files' => $done ) );
+	}
+
+	pt_spa_json( array( 'error' => 'Tidak ditemukan.' ), 404 );
+}
+
+function pt_spa_index() {
+	$p = PT_SPA_APP . '/index.html';
+	if ( ! is_file( $p ) ) {
+		if ( current_user_can( 'manage_options' ) ) {
+			status_header( 200 );
+			echo '<!DOCTYPE html><meta charset="utf-8"><title>Pasang Penilaian SPA</title><body style="font:16px system-ui;max-width:640px;margin:40px auto"><h1>Penilaian SPA belum dipasang</h1><p>Pilih berkas <b>index.html</b> dari repo pindotutuko-hub/spa lalu klik Pasang.</p><form id="f"><input type="file" name="index.html" accept=".html" required> <button>Pasang</button></form><p id="m"></p><script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const fd=new FormData();fd.append("f",e.target[0].files[0],"index.html");const r=await fetch("' . esc_url( home_url( '/khusus/spa/api/pasang' ) ) . '",{method:"POST",headers:{"X-PT-Nonce":"' . esc_js( wp_create_nonce( 'pt_spa' ) ) . '"},body:fd,credentials:"same-origin"});const j=await r.json();document.getElementById("m").textContent=j.ok&&j.files.length?"Terpasang. Muat ulang halaman.":(j.error||"Gagal.")}</script>';
+			exit;
+		}
+		status_header( 404 );
+		echo 'Aplikasi Penilaian SPA belum dipasang.';
+		exit;
+	}
+	status_header( 200 );
+	header( 'Content-Type: text/html; charset=utf-8' );
+	header( 'X-Frame-Options: SAMEORIGIN' );
+	header( 'X-Content-Type-Options: nosniff' );
+	$dosen = pt_spa_dosen();
+	$cfg   = array(
+		'api'    => home_url( '/khusus/spa/api/' ),
+		'home'   => home_url( '/' ),
+		'khusus' => home_url( '/khusus/' ),
+		'login'  => wp_login_url( home_url( '/khusus/spa/' ) ),
+		'logout' => wp_logout_url( home_url( '/khusus/spa/' ) ),
+		'nonce'  => $dosen ? wp_create_nonce( 'pt_spa' ) : '',
+		'user'   => is_user_logged_in() ? wp_get_current_user()->display_name : '',
+		'dosen'  => $dosen,
+		'edit'   => $dosen && current_user_can( 'spa_edit' ),
+		'admin'  => current_user_can( 'manage_options' ),
+		'maxup'  => min( PT_SPA_MAXB, (int) wp_max_upload_size() ),
+	);
+	$body = (string) file_get_contents( $p );
+	$body = str_replace( '<!--PT_CFG-->', '<script>window.PT_SPA=' . wp_json_encode( $cfg ) . ';</script>', $body );
+	echo $body; // phpcs:ignore
+	exit;
+}

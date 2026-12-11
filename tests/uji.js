@@ -1,0 +1,76 @@
+// Uji jsdom: mode coba dan mode server (fetch tiruan). Jalankan: node tests/uji.js
+const {JSDOM}=require('jsdom');const fs=require('fs');const path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let gagal=0;const cek=(c,m)=>{console.log((c?'OK  ':'GAGAL ')+m);if(!c)gagal++};
+function server(){ // backend tiruan sesuai inc-spa.php
+  const st={rev:0,pen:{penilaian:{},config:{kode:{'II-A':'ABC123'}}},karya:{}};
+  return {st,fetch:async(url,opt={})=>{
+    const u=new URL(url,'https://pindotutuko.id');const ep=u.pathname.replace('/khusus/spa/api/','');const m=(opt.method||'GET');
+    const J=(o,c=200)=>({ok:c<300,status:c,json:async()=>o});
+    const p=k=>u.searchParams.get(k)??(opt.body&&opt.body.get?opt.body.get(k):null);
+    const kodeOk=()=>opt.headers&&opt.headers['X-PT-Nonce']||(st.pen.config.kode[p('spa')+'-'+p('kelas')]===p('kode'));
+    if(ep==='data')return J({rev:st.rev,data:st.pen,karya:st.karya,drive:{aktif:true}});
+    if(ep==='save'){const b=JSON.parse(opt.body);if(b.rev!==st.rev)return J({error:'conflict',current:{rev:st.rev,data:st.pen}},409);st.pen=b.data;st.rev++;return J({ok:true,rev:st.rev})}
+    if(ep==='karya'){if(!kodeOk())return J({error:'Kode unggah kelas salah'},403);return J({karya:st.karya[p('spa')+'_'+p('nim')]||null})}
+    if(ep==='unggah'){if(!kodeOk())return J({error:'Kode salah'},403);const k=p('spa')+'_'+p('nim');const r=st.karya[k]||{spa:p('spa'),kelas:p('kelas'),nim:p('nim'),nama:p('nama'),files:{}};const a=p('aspek');(r.files[a]=r.files[a]||[]).push({id:'f'+Math.random().toString(36).slice(2,8),name:opt.body.get('file').name,type:'image/png',ext:'png',drive:'https://drive.google.com/file/d/x/view'});st.karya[k]=r;return J({ok:true,file:r.files[a].slice(-1)[0],karya:r})}
+    if(ep==='hapus'){const k=p('spa')+'_'+p('nim');const r=st.karya[k];r.files[p('aspek')]=r.files[p('aspek')].filter(f=>f.id!==p('id'));return J({ok:true,karya:r,drive:'x'})}
+    return J({error:'404'},404);
+  }};
+}
+async function buka(cfg,srv){
+  const dom=new JSDOM(html,{url:'https://pindotutuko.id/khusus/spa/',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){if(cfg)w.PT_SPA=cfg;if(srv)w.fetch=srv.fetch;w.HTMLElement.prototype.scrollIntoView=()=>{}}});
+  const errs=[];dom.window.addEventListener('error',e=>errs.push(e.message));await wait(150);return {w:dom.window,d:dom.window.document,errs};
+}
+const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:true}))};
+(async()=>{
+  // 1. mode coba
+  let {w,d,errs}=await buka(null,null);
+  cek(!errs.length,'mode coba tanpa error '+errs.join(';'));
+  cek(d.querySelectorAll('#aspList .asp').length===15,'15 aspek tampil');
+  // 2. mahasiswa (tanpa login)
+  const srv=server();
+  ({w,d,errs}=await buka({api:'https://pindotutuko.id/khusus/spa/api/',dosen:false,nonce:'',user:'',login:'/l',logout:'/o',home:'/',maxup:26214400},srv));
+  cek(!errs.length,'mode mahasiswa tanpa error '+errs.join(';'));
+  cek(!d.getElementById('v-unggah').hidden&&d.querySelector('[data-v=nilai]').hidden,'mahasiswa hanya melihat Unggah karya');
+  ch(w,d.getElementById('uMhs'),'23043000003');await wait(50);
+  cek(/kode/i.test(d.getElementById('uMsg').textContent),'minta kode unggah');
+  ch(w,d.getElementById('uKode'),'salah1');await wait(50);
+  cek(/salah/i.test(d.getElementById('uMsg').textContent),'kode salah ditolak');
+  ch(w,d.getElementById('uKode'),'abc123');await wait(50);
+  cek(d.querySelectorAll('#uList .asp').length===15,'daftar aspek unggah tampil setelah kode benar');
+  // unggah lewat jalur uploadFiles
+  const up=d.querySelector('[data-uu="0"]');cek(!!up,'tombol unggah aspek 1');
+  const inputs=[];const oc=w.document.createElement;
+  // simulasi: panggil handler change pada input file tersembunyi
+  const f=new w.File([new Uint8Array([137,80,78,71])],'denah.png',{type:'image/png'});
+  up.click();await wait(10);
+  // input file tersembunyi tidak di DOM; cari lewat event: kirim langsung via upick melalui klik lalu set files tidak bisa di jsdom → uji API lewat fetch tiruan
+  const fd=new w.FormData();['spa','kelas','nim','nama','aspek','label','kode'].forEach((k,i)=>fd.append(k,['II','A','23043000003','MOCHAMMAD ALFANSYAH','0','x','ABC123'][i]));fd.append('file',f,'denah.png');
+  await srv.fetch('https://pindotutuko.id/khusus/spa/api/unggah',{method:'POST',body:fd});
+  ch(w,d.getElementById('uKode'),'ABC123');await wait(50);
+  cek(/1\/15/.test(d.getElementById('uCount').textContent),'hitungan karya 1/15 ('+d.getElementById('uCount').textContent+')');
+  cek(d.querySelector('#uList img')&&/api\/berkas\?spa=II&nim=23043000003/.test(d.querySelector('#uList img').src),'thumbnail dari api/berkas');
+  // 3. dosen
+  ({w,d,errs}=await buka({api:'https://pindotutuko.id/khusus/spa/api/',dosen:true,edit:true,admin:true,nonce:'n1',user:'Pindo',login:'/l',logout:'/o',home:'/',maxup:26214400},srv));
+  await wait(50);
+  cek(!errs.length,'mode dosen tanpa error '+errs.join(';'));
+  ch(w,d.getElementById('mhs'),'23043000003');await wait(80);
+  const dis=d.querySelectorAll('#aspList input[disabled]').length;
+  cek(dis===140,'aspek tanpa karya terkunci ('+dis+' radio)');
+  cek(/susulan/.test(d.getElementById('aspCount').textContent),'status susulan: '+d.getElementById('aspCount').textContent);
+  const r=d.getElementById('a0-9');r.checked=true;r.dispatchEvent(new w.Event('change',{bubbles:true}));
+  d.getElementById('save').click();await wait(80);
+  cek(/Tersimpan/.test(d.getElementById('saveMsg').textContent),'simpan: '+d.getElementById('saveMsg').textContent);
+  cek(srv.st.rev===1&&Object.keys(srv.st.pen.penilaian).length===1,'server menerima penilaian');
+  const rec=Object.values(srv.st.pen.penilaian)[0];
+  cek(rec.nilai===90&&rec.huruf==='A+'&&rec.susulan.length===14&&/PINDO/.test(rec.dosen),'isi rekaman: nilai 90 A+, 14 susulan, dosen PINDO');
+  cek(srv.st.pen.config.kode['II-A']==='ABC123','kode unggah tetap terjaga');
+  // konflik: server berubah oleh dosen lain
+  srv.st.pen.penilaian['X_1_Y']={id:'X_1_Y',spa:'I',nim:'1',skor:[],aspek:[]};srv.st.rev=5;
+  d.getElementById('save').click();await wait(80);
+  cek(srv.st.rev===6&&srv.st.pen.penilaian['X_1_Y']&&Object.keys(srv.st.pen.penilaian).length===2,'konflik digabung tanpa kehilangan data');
+  d.querySelector('[data-v=rekap]').click();
+  cek(/1\/15/.test(d.getElementById('rekapT').textContent),'rekap menampilkan karya 1/15');
+  console.log(gagal?`\n${gagal} uji gagal`:'\nSemua uji lulus');process.exit(gagal?1:0);
+})();
