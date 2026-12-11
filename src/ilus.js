@@ -102,22 +102,4 @@ const ILUS=(()=>{
     ${man(122,104,9)}${T(8,18,'MAKET 1:100',6.5)}`)
   };
 })();
-/* Contoh gambar nyata dari Wikimedia Commons (domain publik / CC). Disimpan di server: /spa/ilus/<berkas>.
-   Bila gambar belum tersedia (atau mode coba), ilustrasi garis di atas yang tampil. */
-const FOTO={
- 'Pendahuluan (deskripsi, dsb.)':['ilus-pendahuluan.jpg','Lembar judul gambar terukur','Kingsley Plantation, Jacksonville (HABS FL-478-A, lembar 1); Paul A. Davidson','Domain publik','Title page, plan - Kingsley Plantation, Slave Quarters, 11676 Palmetto Avenue, Jacksonville, Duval County, FL HABS FL-478-A (sheet 1 of 2).tif'],
- 'Konsep (bentuk, dsb.)':['ilus-konsep.jpg','Sketsa konsep','Indiana World War Memorial Plaza, 1919; Walker and Walker Architects','Domain publik','Indianapolis War Memorial Plaza concept sketch.jpg'],
- 'Site plan':['ilus-siteplan.jpg','Site plan','Dumbarton Oaks (HABS); Paul Dolinski, National Park Service','Domain publik','Dumbarton Oaks site plan (HABS).jpg'],
- 'Layout plan':['ilus-layout.jpg','Denah lantai dasar','Historic American Buildings Survey, Library of Congress','Domain publik','First Floor Plan HABS.jpg'],
- 'Denah parsial':['ilus-denah.jpg','Denah tipikal','General Greene Hotel (HABS); John Sakal, Marc S. Luttrell','Domain publik','General Greene Hotel typical floor plan.png'],
- 'Tampak parsial':['ilus-tampak.jpg','Gambar tampak depan','Brooklyn Borough Hall (HABS NY,24-BROK,42-)','Domain publik','Brooklyn Borough Hall front elevation HABS NY,24-BROK,42-.gif'],
- 'Potongan parsial':['ilus-potongan.jpg','Potongan memanjang','Kingsley Plantation, House (HABS FL-478-B, lembar 7); Mark Schara','Domain publik','Longitudinal section - Kingsley Plantation, House, 11676 Palmetto Avenue, Jacksonville, Duval County, FL HABS FL-478-B (sheet 7 of 10).tif'],
- 'Tampak dan potongan keseluruhan':['ilus-tampakpot.jpg','Denah, tampak, dan potongan','Cape Saint George Lighthouse (HABS FL-406, lembar 3); Toni L. Grimes','Domain publik','Plan, elevation, section - Cape Saint George Lighthouse, Cape St. George , Apalachicola, Franklin County, FL HABS FL-406 (sheet 3 of 4).tif'],
- 'Perspektif interior':['ilus-interior.jpg','Perspektif interior','Paviliun Aynekhane, Isfahan; Pascal Coste (abad ke-19)','Domain publik','Pavillon of Aynekhane, interior view perspective by Pascal Coste.jpg'],
- 'Perspektif eksterior':['ilus-eksterior.jpg','Perspektif eksterior arsitek','St. Paul’s Cathedral School; John T. Comès','Domain publik','St. Paul’s Cathedral School, architect’s perspective rendering.jpg'],
- 'Detail arsitektural':['ilus-detail.jpg','Gambar detail mimbar dan jendela','Christ Church, Mount Pleasant (HABS SC-877, lembar 11)','Domain publik','Pulpit Details and Window Details - Christ Church, 2304 Highway 17 North, Mount Pleasant, Charleston County, SC HABS SC-877 (sheet 11 of 11).tif'],
- 'Maket':['ilus-maket.jpg','Maket arsitektur berskala','Desain Mario Kleff','CC BY-SA 4.0','Scale Architectural Model of a Mario Kleff Design 01.jpg']
-};
-const commonsUrl=f=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f.replace(/ /g,'_'));
-const ilus=a=>{const sv=ILUS[a]||'',f=FOTO[a];if(!f)return sv;
-  return `<figure class="ft"><img src="/spa/ilus/${f[0]}" alt="Contoh ${esc(f[1])}" loading="lazy" onerror="this.closest('.il').classList.add('nof')"><figcaption>Contoh: ${esc(f[1])} · <a href="${commonsUrl(f[4])}" target="_blank" rel="noopener">${esc(f[3])}</a></figcaption></figure><div class="sv">${sv}</div>`};
+const ilus=a=>ILUS[a]||'';
