@@ -363,6 +363,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.4.2 — 11 Desember 2026.</b> Tombol Keluar kembali ke halaman depan aplikasi (/spa/), bukan ke halaman login WordPress; tautan Beranda di kanan atas menuju halaman depan aplikasi.</li>
     <li><b>1.4.1 — 11 Desember 2026.</b> Penanda halaman di bawah menu: “Form untuk mahasiswa” (nada hijau zaitun, tanpa login) dan “Form untuk dosen” (nada terakota).</li>
     <li><b>1.4.0 — 11 Desember 2026.</b> Skor 1–10 tiap aspek dikonversi ke grup nilai A–E (1–4 E, 5 D, 6 C, 7 B, 8–10 A, mengikuti Panduan Rentang Nilai form) dan ditampilkan sebagai pita di bawah tombol skor; tabel konversi di Panduan.</li>
     <li><b>1.3.1 — 11 Desember 2026.</b> Halaman mahasiswa (tanpa login) tidak menampilkan skala penilaian 1–10, cara menghitung nilai, maupun panduan penggunaan dosen.</li>
@@ -446,7 +447,7 @@ const GRUP=(()=>{const g=[];for(let s=1;s<=10;s++){const h=grup(s),l=g[g.length-
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.4.1';
+const VERSI='1.4.2';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false};
 const AMIN=5,AMAX=20;
@@ -773,7 +774,7 @@ document.querySelector('nav').onclick=e=>{if(e.target.dataset.v)show(e.target.da
 function akun(){
   const el=$('akun');
   if(!CFG){el.innerHTML='<span>Mode coba (tanpa server)</span>';return}
-  el.innerHTML=(CFG.user?`<span>${esc(CFG.user)}</span> · <a href="${esc(CFG.logout)}">Keluar</a>`:`<a href="${esc(CFG.login)}">Login dosen</a>`)+` · <a href="${esc(CFG.home)}">Beranda</a>`;
+  el.innerHTML=(CFG.user?`<span>${esc(CFG.user)}</span> · <a href="${esc(CFG.logout)}">Keluar</a>`:`<a href="${esc(CFG.login)}">Login dosen</a>`)+` · <a href="${esc(CFG.home)}" title="Halaman depan aplikasi Penilaian SPA">Beranda</a>`;
 }
 
 /* ---------- mulai ---------- */

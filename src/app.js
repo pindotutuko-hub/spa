@@ -1,7 +1,7 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.4.1';
+const VERSI='1.4.2';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false};
 const AMIN=5,AMAX=20;
@@ -328,7 +328,7 @@ document.querySelector('nav').onclick=e=>{if(e.target.dataset.v)show(e.target.da
 function akun(){
   const el=$('akun');
   if(!CFG){el.innerHTML='<span>Mode coba (tanpa server)</span>';return}
-  el.innerHTML=(CFG.user?`<span>${esc(CFG.user)}</span> · <a href="${esc(CFG.logout)}">Keluar</a>`:`<a href="${esc(CFG.login)}">Login dosen</a>`)+` · <a href="${esc(CFG.home)}">Beranda</a>`;
+  el.innerHTML=(CFG.user?`<span>${esc(CFG.user)}</span> · <a href="${esc(CFG.logout)}">Keluar</a>`:`<a href="${esc(CFG.login)}">Login dosen</a>`)+` · <a href="${esc(CFG.home)}" title="Halaman depan aplikasi Penilaian SPA">Beranda</a>`;
 }
 
 /* ---------- mulai ---------- */

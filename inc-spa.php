@@ -672,10 +672,10 @@ function pt_spa_index() {
 	$dosen = pt_spa_dosen();
 	$cfg   = array(
 		'api'    => home_url( '/spa/api/' ),
-		'home'   => home_url( '/' ),
+		'home'   => home_url( '/spa/' ), /* Beranda = halaman depan aplikasi SPA, bukan pindotutuko.id */
 		'khusus' => home_url( '/khusus/' ),
-		'login'  => wp_login_url( home_url( '/spa/' ) ),
-		'logout' => wp_logout_url( home_url( '/spa/' ) ),
+		'login'  => html_entity_decode( wp_login_url( home_url( '/spa/' ) ) ),
+		'logout' => html_entity_decode( wp_logout_url( home_url( '/spa/' ) ) ), /* wp_logout_url mengembalikan &amp; — harus didekode agar redirect_to terbaca */
 		'nonce'  => $dosen ? wp_create_nonce( 'pt_spa' ) : '',
 		'user'   => is_user_logged_in() ? wp_get_current_user()->display_name : '',
 		'dosen'  => $dosen,
