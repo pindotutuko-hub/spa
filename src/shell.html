@@ -257,7 +257,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   </div>
   <div class="sec card">
     <h2>Unggah karya mahasiswa <small>wajib sebelum dinilai</small></h2>
-    <p class="hint" style="margin-top:0">Pilih mata kuliah, kelas, dan nama Anda, lalu isi <b>kode unggah kelas</b> yang diberikan dosen pengampu. Setelah itu unggah gambar karya pada aspek yang sesuai (JPG, PNG, WEBP, atau PDF, maks. <span class="maxTxt">10 MB</span> per berkas; foto besar diperkecil otomatis; satu aspek boleh beberapa berkas). Aspek yang belum ada karyanya tidak bisa dinilai dan dicatat sebagai <b>susulan</b> — unggah kapan saja sebelum batas yang ditentukan dosen.</p>
+    <p class="hint" style="margin-top:0">Pilih mata kuliah, kelas, dan nama Anda, lalu isi <b>kode unggah kelas</b> yang diberikan dosen pengampu. Setelah itu unggah gambar karya pada aspek yang sesuai (PDF, JPG, atau PNG, maks. <span class="maxTxt">10 MB</span> per berkas; foto besar diperkecil otomatis; satu aspek boleh beberapa berkas). Aspek yang belum ada karyanya tidak bisa dinilai dan dicatat sebagai <b>susulan</b> — unggah kapan saja sebelum batas yang ditentukan dosen.</p>
     <div class="row" style="align-items:flex-end;margin-top:8px">
       <p class="hint" id="uPer" style="margin:0;font-weight:600;flex:1"></p>
       <label class="l" style="min-width:220px">Pengumpulan untuk<select id="uTahap"><option value="showcase">Showcase (minggu ke-14)</option><option value="akhir">Penilaian akhir SPA (minggu ke-16, UAS)</option></select></label>
@@ -442,7 +442,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <ul>
     <li>Penilaian, kode unggah, dan aspek tersimpan di server pindotutuko.id (di luar folder publik), dengan riwayat 30 revisi terakhir. Bila dua dosen menyimpan bersamaan, perubahan digabung otomatis.</li>
     <li>Berkas karya disimpan di server dan diteruskan ke Google Drive prodi <b>arsitektur@unmer.ac.id</b>: folder induk “Penilaian SPA Arsitektur UNMER”, lalu satu folder per periode semester, per SPA, dan per mahasiswa. Menghapus berkas di aplikasi tidak menghapus salinannya di Drive.</li>
-    <li>Jenis berkas: JPG, PNG, WEBP, PDF; maksimal <span class="maxTxt">10 MB</span> per berkas (bawaan 10 MB; administrator dapat mengubahnya 1–50 MB di Pengaturan, selama batas unggah PHP hosting mengizinkan). Foto besar diperkecil otomatis (sisi terpanjang 3000 px, bertahap sampai di bawah batas); PDF di atas batas perlu dikompres dulu sebelum diunggah.</li>
+    <li>Jenis berkas: PDF, JPG, atau PNG; maksimal <span class="maxTxt">10 MB</span> per berkas (bawaan 10 MB; administrator dapat mengubahnya 1–50 MB di Pengaturan, selama batas unggah PHP hosting mengizinkan). Foto besar diperkecil otomatis (sisi terpanjang 3000 px, bertahap sampai di bawah batas); PDF di atas batas perlu dikompres dulu sebelum diunggah.</li>
     <li>Satu dosen pengampu (reviewer) menghasilkan satu catatan per mahasiswa per SPA; menyimpan ulang memperbarui catatan itu.</li>
     <li>Kode unggah hanya mencegah unggahan oleh pihak di luar kelas; mahasiswa sekelas yang tahu kode secara teknis dapat mengunggah atas nama teman. Dosen dapat menghapus berkas yang keliru.</li>
   </ul>
@@ -450,6 +450,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.7.4 — 11 Desember 2026.</b> Jenis berkas karya: PDF, JPG, atau PNG.</li>
     <li><b>1.7.3 — 11 Desember 2026.</b> Batas ukuran unggah karya dapat diatur administrator di Pengaturan (1–50 MB; bawaan 10 MB).</li>
     <li><b>1.7.2 — 11 Desember 2026.</b> Batas unggah karya menjadi 10 MB per berkas; foto besar diperkecil bertahap agar muat.</li>
     <li><b>1.7.1 — 11 Desember 2026.</b> Grafik progres pengumpulan karya juga tampil di menu Penilaian, khusus untuk SPA yang sedang dipilih dan dirinci per kelas (dapat disembunyikan).</li>

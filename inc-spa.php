@@ -446,15 +446,14 @@ function pt_spa_api( $ep ) {
 			'jpg'  => 'image/jpeg',
 			'jpeg' => 'image/jpeg',
 			'png'  => 'image/png',
-			'webp' => 'image/webp',
 			'pdf'  => 'application/pdf',
 		);
 		if ( ! isset( $okx[ $ext ] ) ) {
-			pt_spa_json( array( 'error' => 'Jenis berkas harus JPG, PNG, WEBP, atau PDF.' ), 415 );
+			pt_spa_json( array( 'error' => 'Jenis berkas harus PDF, JPG, atau PNG.' ), 415 );
 		}
 		$mime = $okx[ $ext ];
 		$head = (string) file_get_contents( $fl['tmp_name'], false, null, 0, 12 );
-		$sig  = ( 'pdf' === $ext && 0 === strpos( $head, '%PDF' ) ) || ( 'png' === $ext && 0 === strpos( $head, "\x89PNG" ) ) || ( in_array( $ext, array( 'jpg', 'jpeg' ), true ) && 0 === strpos( $head, "\xFF\xD8" ) ) || ( 'webp' === $ext && 'WEBP' === substr( $head, 8, 4 ) );
+		$sig  = ( 'pdf' === $ext && 0 === strpos( $head, '%PDF' ) ) || ( 'png' === $ext && 0 === strpos( $head, "\x89PNG" ) ) || ( in_array( $ext, array( 'jpg', 'jpeg' ), true ) && 0 === strpos( $head, "\xFF\xD8" ) );
 		if ( ! $sig ) {
 			pt_spa_json( array( 'error' => 'Isi berkas tidak sesuai jenisnya.' ), 415 );
 		}

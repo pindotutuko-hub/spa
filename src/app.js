@@ -1,7 +1,7 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.7.3';
+const VERSI='1.7.4';
 let MAXUP=(window.PT_SPA&&window.PT_SPA.maxup)||10*1048576;
 const mbTxt=b=>(Math.round(b/1048576*10)/10).toString().replace('.',',')+' MB';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
@@ -180,7 +180,7 @@ async function refreshKarya(){
   if(!CFG)return;const nim=$('nim').value;if(!nim)return;
   try{const j=await api('karya?'+qs({periode:S.per,tahap:S.tahap,spa:S.spa,nim,kelas:S.kelas}));if(j.karya)karya[kKey(S.spa,nim,S.per,S.tahap)]=j.karya;else delete karya[kKey(S.spa,nim,S.per,S.tahap)];renderAsp()}catch(e){}
 }
-const picker=document.createElement('input');picker.type='file';picker.multiple=true;picker.accept='image/jpeg,image/png,image/webp,application/pdf';
+const picker=document.createElement('input');picker.type='file';picker.multiple=true;picker.accept='.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
 let upCtx=null;
 document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.up;if(k==null)return;if(!valid())return;
   const list=S.aspekSnap||aspek(S.spa,S.tahap);upCtx={who:'dosen',periode:S.per,tahap:S.tahap,spa:S.spa,kelas:S.kelas==='_'?'':S.kelas,nim:$('nim').value.trim(),nama:$('nama').value.trim(),aspek:k,label:k==='o'?($('openName').value.trim()||'Aspek terbuka'):list[+k],kode:'',out:msg};
@@ -189,12 +189,12 @@ picker.onchange=()=>uploadFiles([...picker.files],upCtx);
 
 /* Perkecil foto besar di peramban sebelum diunggah (sisi terpanjang 3000 px, JPEG 0,85). */
 async function shrink(f){
-  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<Math.min(4*1048576,MAXUP*.9))return f;
+  if(!/^image\/(jpeg|png)$/.test(f.type)||f.size<Math.min(4*1048576,MAXUP*.9))return f;
   try{const bm=await createImageBitmap(f);let best=f;
     /* Perkecil bertahap sampai di bawah batas unggah: 3000 px/0,85 → 2400 px/0,8 → 1800 px/0,75. */
     for(const[px,q]of[[3000,.85],[2400,.8],[1800,.75]]){const sc=Math.min(1,px/Math.max(bm.width,bm.height));
       const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
-      const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<best.size)best=new File([b],f.name.replace(/\.(png|webp|jpe?g)$/i,'')+'.jpg',{type:'image/jpeg'});
+      const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<best.size)best=new File([b],f.name.replace(/\.(png|jpe?g)$/i,'')+'.jpg',{type:'image/jpeg'});
       if(best.size<=MAXUP*.95)break}
     return best}catch{return f}
 }
@@ -203,7 +203,7 @@ async function uploadFiles(files,ctx){
   if(!CFG){ctx.out('Mode coba: unggah hanya berjalan di pindotutuko.id.',1);return}
   const max=MAXUP;let ok=0;
   for(let f of files){
-    if(!/\.(jpe?g|png|webp|pdf)$/i.test(f.name)){ctx.out(`${f.name}: jenis berkas harus JPG, PNG, WEBP, atau PDF.`,1);continue}
+    if(!/\.(jpe?g|png|pdf)$/i.test(f.name)){ctx.out(`${f.name}: jenis berkas harus PDF, JPG, atau PNG.`,1);continue}
     f=await shrink(f);
     if(f.size>max){ctx.out(`${f.name} (${fmtB(f.size)}) melebihi batas ${fmtB(max)}.`,1);continue}
     ctx.out(`Mengunggah ${f.name} (${fmtB(f.size)})…`);
@@ -310,7 +310,7 @@ function renderU(){
     return `<div class="asp">${ilus(a)?`<div class="il">${ilus(a)}</div>`:''}<div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}${ket(a)?`<span class="ak">${esc(ket(a))}</span>`:''}</div><div class="kr">${f.length?thumbs(rec,f,i,U.kode,true):'<span class="chip sus">Belum diunggah — susulan</span>'}</div><div class="up"><button class="btn${f.length?' g':''}" data-uu="${i}">${f.length?'Tambah berkas':'Unggah karya'}</button></div></div>`}).join('');
   $('uCount').textContent=`${n}/${list.length} aspek sudah ada karya`+(n<list.length?` · ${list.length-n} susulan`:'');
 }
-const upick=document.createElement('input');upick.type='file';upick.multiple=true;upick.accept='image/jpeg,image/png,image/webp,application/pdf';
+const upick=document.createElement('input');upick.type='file';upick.multiple=true;upick.accept='.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
 let uIdx=null;
 $('uList').addEventListener('click',async e=>{
   const t=e.target;
