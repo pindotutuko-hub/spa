@@ -12,7 +12,8 @@
    PICTURE: form itu sendiri + kartu nilai besar seperti stempel di kop gambar.
    COLOUR/TYPE: putih kertas, tinta biru-hitam, biru cobalt untuk pilihan, merah pensil untuk peringatan; Archivo + Archivo Narrow.
    LAYOUT: kop gambar di atas, form satu kolom kiri, kartu nilai lengket di kanan; menumpuk di bawah 900px. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1320);--paper:light-dark(#f4f6fb,#151c2e);--ink:light-dark(#141b2b,#e6eaf5);--mute:light-dark(#5b6478,#9aa4bc);--line:light-dark(#d5dbe8,#2a344c);--blue:light-dark(#1240e0,#7d9bff);--blue2:light-dark(#e6ecff,#1c2a55);--red:light-dark(#c8321f,#ff8a76);--ok:light-dark(#1b7a4a,#6fd6a1)}
+/* Nada terakota (v1.1.0). Nama token --blue dipertahankan sebagai warna aksen. */
+:root{color-scheme:light dark;--bg:light-dark(#fffcf9,#17110e);--paper:light-dark(#f9f1eb,#211915);--ink:light-dark(#2b1a13,#f3e9e3);--mute:light-dark(#6d5a50,#b9a397);--line:light-dark(#e7d5c9,#3e2f27);--blue:light-dark(#b0502a,#e8936b);--blue2:light-dark(#f8e3d7,#43261a);--top:light-dark(#b0502a,#7c3519);--red:light-dark(#a3201b,#ff8a80);--ok:light-dark(#1b7a4a,#6fd6a1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -29,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <body>
 
 <style>
-.top{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.top{background:var(--top);color:#fff;padding:18px max(4vw,16px) 0}
 .tb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;max-width:1240px;margin:0 auto}
 .tb h1{font-size:clamp(24px,3.4vw,40px);font-weight:800}
 .tb p{margin:6px 0 0;opacity:.88;font-size:15px}
@@ -73,7 +74,7 @@ label.l{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
 input[type=text],select,textarea{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 textarea{min-height:110px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:var(--bg);font-weight:600;cursor:pointer}
 .btn.g{background:transparent;color:var(--blue)}
 .btn.r{border-color:var(--red);color:var(--red);background:transparent}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -117,7 +118,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .lk input{position:absolute;opacity:0;width:1px;height:1px}
 .lk label{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:700;background:var(--bg);font-variant-numeric:tabular-nums;transition:background .12s}
 .lk label:hover{border-color:var(--blue)}
-.lk input:checked+label{background:var(--blue);border-color:var(--blue);color:#fff}
+.lk input:checked+label{background:var(--blue);border-color:var(--blue);color:var(--bg)}
 .lk input:focus-visible+label{outline:3px solid var(--blue);outline-offset:1px}
 .sc{grid-column:2;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .up{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
@@ -138,7 +139,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <div class="sec card">
     <h2>Aspek terbuka <small>opsional — dihitung bila nama aspek dan skor diisi</small></h2>
     <div class="asp" id="openWrap">
-      <div class="no">16</div>
+      <div class="no" id="openNo">15</div>
       <div><input type="text" id="openName" placeholder="Tulis aspek yang dinilai, mis. inovasi material lokal"></div>
     </div>
   </div>
@@ -164,14 +165,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .gc .k{font-size:13px;opacity:.75}
 .big{display:flex;align-items:baseline;gap:14px;margin:6px 0 4px}
 .big .num{font-size:clamp(48px,7vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.big .let{font-size:40px;font-weight:800;color:light-dark(#9fb6ff,#1240e0)}
+.big .let{font-size:40px;font-weight:800;color:light-dark(#f2a985,#b0502a)}
 .st{font-size:14px;margin:4px 0 12px}
 .pb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--bg) 25%,transparent);overflow:hidden}
-.pb i{display:block;height:100%;background:light-dark(#9fb6ff,#1240e0);width:0;transition:width .2s}
+.pb i{display:block;height:100%;background:light-dark(#f2a985,#b0502a);width:0;transition:width .2s}
 .mini{margin-top:14px;display:grid;gap:3px}
 .mini div{display:grid;grid-template-columns:2em minmax(0,1fr) 2em;gap:6px;align-items:center;font-size:12px}
 .mini span.b{height:6px;border-radius:3px;background:color-mix(in srgb,var(--bg) 20%,transparent)}
-.mini span.b i{display:block;height:100%;border-radius:3px;background:light-dark(#9fb6ff,#1240e0)}
+.mini span.b i{display:block;height:100%;border-radius:3px;background:light-dark(#f2a985,#b0502a)}
 .mini em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .scale{margin-top:14px;font-size:13px}
 .scale table{width:100%;border-collapse:collapse}
@@ -267,9 +268,9 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
     <p class="hint" id="drvMsg"></p>
   </div>
   <div class="sec card">
-    <h2>Daftar 15 aspek per mata kuliah</h2>
+    <h2>Daftar aspek per mata kuliah</h2>
     <div class="row"><label class="l" style="flex:1">Mata kuliah<select id="aSpa"></select></label></div>
-    <label class="l" style="margin-top:10px">Satu aspek per baris (tepat 15 baris)<textarea id="aText" style="min-height:360px"></textarea></label>
+    <label class="l" style="margin-top:10px">Satu aspek per baris (5–20 baris)<textarea id="aText" style="min-height:360px"></textarea></label>
     <div class="row" style="margin-top:10px">
       <button class="btn" id="aSave">Simpan aspek</button>
       <button class="btn g" id="aDef">Kembalikan ke bawaan</button>
@@ -316,10 +317,10 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <tr><td>7–8</td><td>Baik: tepat, lengkap, dan konsisten</td></tr>
   <tr><td>9–10</td><td>Sangat baik: matang, inovatif, setara karya rujukan</td></tr></table>
   <h2>Cara menghitung</h2>
-  <p>Nilai angka = rata-rata skor aspek yang sudah diisi × 10, dibulatkan ke bilangan bulat terdekat untuk menentukan huruf. Ke-15 aspek berbobot sama. Aspek terbuka ikut dihitung (jadi 16 aspek) hanya bila nama aspek dan skornya diisi. Selama belum ke-15 aspek dinilai, nilai berstatus <b>sementara</b>.</p>
+  <p>Nilai angka = rata-rata skor aspek yang sudah diisi × 10, dibulatkan ke bilangan bulat terdekat untuk menentukan huruf. Semua aspek berbobot sama. Aspek terbuka ikut dihitung (menjadi 15 aspek bila daftar bawaan 14 aspek dipakai) hanya bila nama aspek dan skornya diisi. Selama belum semua aspek dinilai, nilai berstatus <b>sementara</b>.</p>
   <p>Huruf mengikuti Panduan Rentang Nilai pada FORM.LADS.PSA.02 apa adanya: 80–100 A+, 76–79 A-, 71–75 B+, 66–70 B, 63–65 B-, 60–62 C+, 56–59 C, 45–55 D. Panduan form tidak memuat rentang di bawah 45 dan tidak memuat huruf “A”; periksa kembali dengan pedoman akademik UNMER sebelum nilai dijadikan nilai akhir.</p>
   <h2>Aspek per jenjang SPA</h2>
-  <p>Daftar 15 aspek tiap SPA adalah rubrik bawaan yang disusun berjenjang, dari bangunan sederhana (SPA I) hingga perancangan kawasan (SPA VI). Rubrik ini bukan kutipan RPS resmi: sesuaikan di menu Pengaturan agar cocok dengan CPMK/RPS tiap SPA. Perubahan berlaku untuk penilaian berikutnya; penilaian lama tetap menyimpan nama aspek saat dinilai.</p>
+  <p>Aspek bawaan adalah 14 produk karya yang sama untuk SPA I–VI: Pendahuluan (deskripsi, dsb.); Konsep (bentuk, dsb.); Analisis tapak; Program ruang, hubungan ruang, dsb.; Site plan; Layout plan; Denah parsial; Tampak parsial; Potongan parsial; Tampak dan potongan keseluruhan; Perspektif interior; Perspektif eksterior; Detail arsitektural; Maket. Daftar ini dapat disesuaikan per SPA di menu Pengaturan (5–20 aspek). Perubahan berlaku untuk penilaian berikutnya; penilaian lama tetap menyimpan nama aspek saat dinilai.</p>
   <h2>Penyimpanan dan batasan</h2>
   <ul>
     <li>Penilaian, kode unggah, dan aspek tersimpan di server pindotutuko.id (di luar folder publik), dengan riwayat 30 revisi terakhir. Bila dua dosen menyimpan bersamaan, perubahan digabung otomatis.</li>
@@ -332,6 +333,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.1.0 — 11 Desember 2026.</b> Aspek bawaan diganti menjadi 14 produk karya (Pendahuluan sampai Maket) untuk SPA I–VI; jumlah aspek kini dapat 5–20; nada warna terakota.</li>
     <li><b>1.0.0 — 11 Desember 2026.</b> Rilis pertama di pindotutuko.id: unggah karya mahasiswa per aspek dengan kode kelas, penilaian Likert 1–10 untuk 15 aspek + 1 aspek terbuka, status susulan, dosen pengampu sebagai reviewer (data SIAKAD 20261), rekap dan CSV, penerusan berkas ke Google Drive prodi.</li>
   </ul>
   <p class="hint">Dibuat oleh Pindo Tutuko</p>

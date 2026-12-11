@@ -1,11 +1,13 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.0.0';
+const VERSI='1.1.0';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false};
-const aspek=s=>(aspekCfg[s]&&aspekCfg[s].length===15)?aspekCfg[s]:DEF[s];
-const S={spa:'II',kelas:'',scores:Array(15).fill(0),open:0,aspekSnap:null};
+const AMIN=5,AMAX=20;
+const aspek=s=>(aspekCfg[s]&&aspekCfg[s].length>=AMIN&&aspekCfg[s].length<=AMAX)?aspekCfg[s]:DEF[s];
+const NA=()=>(S.aspekSnap||aspek(S.spa)).length;
+const S={spa:'II',kelas:'',scores:[],open:0,aspekSnap:null};
 const kKey=(spa,nim)=>`${spa}_${String(nim||'').replace(/[^0-9A-Za-z]/g,'')}`;
 const curK=()=>karya[kKey(S.spa,$('nim').value)];
 const hasKarya=i=>((curK()?.files?.[i])||[]).length>0;
@@ -51,6 +53,7 @@ const upRow=key=>`<div class="up"><button class="btn g" data-up="${key}">Unggah 
 function renderAsp(){
   const list=S.aspekSnap||aspek(S.spa);
   $('aspList').innerHTML=list.map((a,i)=>`<div class="asp"><div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}</div><div class="kr" data-karya="${i}"></div>${likert('a'+i,S.scores[i],!hasKarya(i)&&!S.scores[i])}${upRow(i)}</div>`).join('');
+  $('openNo').textContent=String(list.length+1).padStart(2,'0');
   const ow=$('openWrap');ow.querySelectorAll('.lk,.sc,.up,.kr').forEach(e=>e.remove());
   ow.insertAdjacentHTML('beforeend','<div class="kr" data-karya="o"></div>'+likert('ao',S.open)+upRow('o'));
   showInfo();renderKarya();calc();
@@ -73,12 +76,12 @@ document.addEventListener('change',e=>{const t=e.target;if(t.type!=='radio')retu
 $('openName').oninput=calc;
 function calc(){
   const f=S.scores.filter(v=>v>0),useOpen=S.open>0&&$('openName').value.trim(),all=useOpen?[...f,S.open]:f;
-  const n=f.length,sus=S.scores.filter((v,i)=>!v&&!hasKarya(i)).length;
-  $('aspCount').textContent=`${n}/15 dinilai`+(sus?` · ${sus} susulan`:'');$('gBar').style.width=(n/15*100)+'%';
+  const n=f.length,N=NA(),sus=S.scores.filter((v,i)=>!v&&!hasKarya(i)).length;
+  $('aspCount').textContent=`${n}/${N} dinilai`+(sus?` · ${sus} susulan`:'');$('gBar').style.width=(n/N*100)+'%';
   if(!all.length){$('gNum').textContent='–';$('gLet').textContent='';$('gSt').textContent='Belum ada aspek yang dinilai'+(sus?` · ${sus} aspek menunggu susulan`:'');hl('');$('gMini').innerHTML='';return null}
   const avg=all.reduce((a,b)=>a+b,0)/all.length,na=avg*10,h=huruf(na);
   $('gNum').textContent=na.toFixed(1).replace('.',',');$('gLet').textContent=h;
-  $('gSt').textContent=(n<15?`Sementara — ${n} dari 15 aspek dinilai`:'Lengkap — 15 aspek dinilai')+(sus?` · ${sus} aspek menunggu susulan`:'')+(useOpen?' + aspek terbuka':'')+(h==='E'?' · di luar panduan form':'');
+  $('gSt').textContent=(n<N?`Sementara — ${n} dari ${N} aspek dinilai`:`Lengkap — ${N} aspek dinilai`)+(sus?` · ${sus} aspek menunggu susulan`:'')+(useOpen?' + aspek terbuka':'')+(h==='E'?' · di luar panduan form':'');
   hl(h);const cnt=Array(10).fill(0);all.forEach(v=>cnt[v-1]++);const mx=Math.max(...cnt);
   $('gMini').innerHTML=cnt.map((c,i)=>`<div><span>${i+1}</span><span class="b"><i style="width:${mx?c/mx*100:0}%"></i></span><em>${c||''}</em></div>`).reverse().join('');
   return{na,h,avg,n,sus};
@@ -99,11 +102,11 @@ function applyRec(r){
   if(r.kelas){S.kelas=r.kelas;$('kelas').value=r.kelas;fillMhs()}
   $('mhs').value=[...$('mhs').options].some(o=>o.value===r.nim)?r.nim:'_';
   $('nim').value=r.nim;$('nama').value=r.nama;setDosen(r.dosen);
-  S.scores=(r.skor||[]).slice(0,15);while(S.scores.length<15)S.scores.push(0);
-  S.open=r.openSkor||0;$('openName').value=r.openName||'';$('komentar').value=r.komentar||'';S.aspekSnap=r.aspek||null;renderAsp();
+  S.aspekSnap=r.aspek||null;const N=NA();S.scores=(r.skor||[]).slice(0,N);while(S.scores.length<N)S.scores.push(0);
+  S.open=r.openSkor||0;$('openName').value=r.openName||'';$('komentar').value=r.komentar||'';renderAsp();
 }
 function loadExisting(){const r=records[recId()];if(r){applyRec(r);msg('Penilaian sebelumnya dimuat untuk diperbarui.')}else clearScores();if(CFG&&$('nim').value)refreshKarya()}
-function clearScores(){S.scores=Array(15).fill(0);S.open=0;S.aspekSnap=null;$('openName').value='';$('komentar').value='';renderAsp()}
+function clearScores(){S.aspekSnap=null;S.scores=Array(NA()).fill(0);S.open=0;$('openName').value='';$('komentar').value='';renderAsp()}
 function msg(t,bad){const m=$('saveMsg');m.textContent=t;m.style.color=bad?'var(--red)':'var(--ok)'}
 function valid(){
   if(!$('nama').value.trim()&&!$('nim').value.trim()){msg('Pilih atau isi mahasiswa terlebih dahulu.',1);return false}
@@ -128,7 +131,7 @@ let pendingIds=[];
 async function commit(ids){pendingIds=ids;try{return await pushAll()}finally{pendingIds=[]}}
 $('save').onclick=async()=>{
   if(!valid())return;const r=collect();records[r.id]=r;
-  try{const w=await commit([r.id]);msg(`Tersimpan ${r.waktu} — ${r.nama||r.nim}: ${r.nilai??'–'} (${r.huruf||'–'})${r.terisi<15?', status sementara':''}${r.susulan.length?`, ${r.susulan.length} aspek susulan`:''}.`+(w==='local'?' (mode coba: tersimpan di peramban ini)':''));renderRekap()}
+  try{const w=await commit([r.id]);msg(`Tersimpan ${r.waktu} — ${r.nama||r.nim}: ${r.nilai??'–'} (${r.huruf||'–'})${r.terisi<r.aspek.length?', status sementara':''}${r.susulan.length?`, ${r.susulan.length} aspek susulan`:''}.`+(w==='local'?' (mode coba: tersimpan di peramban ini)':''));renderRekap()}
   catch(e){msg('Gagal menyimpan: '+(e.error||'')+(e.status===401?' — silakan login ulang.':''),1)}
 };
 $('reset').onclick=()=>{$('mhs').value='';$('nim').value='';$('nama').value='';clearScores();msg('')};
@@ -194,23 +197,24 @@ function rekapText(r){
   const L=[`REKAP PENILAIAN SHOWCASE — Studio Perancangan Arsitektur ${r.spa}`,'Semester Gasal 2026/2027 · Program Studi Arsitektur UNMER Malang','',
   `NIM            : ${r.nim}`,`Nama           : ${r.nama}`,`Kelas          : ${r.kelas||'-'}`,`Dosen pengampu : ${r.dosen} (reviewer)`,`Waktu          : ${r.waktu}`,'','Skor aspek (Likert 1–10):'];
   r.aspek.forEach((a,i)=>L.push(`${String(i+1).padStart(2,'0')}. ${a}: ${r.skor[i]||'-'}`));
-  if(r.openName)L.push(`16. [Aspek terbuka] ${r.openName}: ${r.openSkor||'-'}`);
-  L.push('',`Nilai angka    : ${r.nilai??'-'}`,`Nilai huruf    : ${r.huruf||'-'}${r.terisi<15?' (sementara, '+r.terisi+'/15 aspek)':''}`,...((r.susulan||[]).length?[`Susulan karya  : aspek ${r.susulan.join(', ')}`]:[]),'',`Komentar: ${r.komentar||'-'}`);
-  const k=karya[kKey(r.spa,r.nim)],fl=k?Object.entries(k.files||{}).flatMap(([i,a])=>a.filter(f=>f.drive).map(f=>`${i==='o'?'16':String(+i+1).padStart(2,'0')} · ${f.name}: ${f.drive}`)):[];
+  if(r.openName)L.push(`${String(r.aspek.length+1).padStart(2,'0')}. [Aspek terbuka] ${r.openName}: ${r.openSkor||'-'}`);
+  L.push('',`Nilai angka    : ${r.nilai??'-'}`,`Nilai huruf    : ${r.huruf||'-'}${r.terisi<r.aspek.length?' (sementara, '+r.terisi+'/'+r.aspek.length+' aspek)':''}`,...((r.susulan||[]).length?[`Susulan karya  : aspek ${r.susulan.join(', ')}`]:[]),'',`Komentar: ${r.komentar||'-'}`);
+  const k=karya[kKey(r.spa,r.nim)],fl=k?Object.entries(k.files||{}).flatMap(([i,a])=>a.filter(f=>f.drive).map(f=>`${i==='o'?'Terbuka':String(+i+1).padStart(2,'0')} · ${f.name}: ${f.drive}`)):[];
   if(fl.length)L.push('','Berkas karya di Google Drive:',...fl);
   L.push('','Dibuat oleh Pindo Tutuko — Penilaian SPA v'+VERSI);return L.join('\n');
 }
 const rows=()=>Object.values(records).filter(r=>(!$('fSpa').value||r.spa===$('fSpa').value)&&(!$('fDosen').value||r.dosen===$('fDosen').value)).sort((a,b)=>(a.spa+a.kelas+a.nim).localeCompare(b.spa+b.kelas+b.nim));
 function csv(){
   const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
-  const head=['SPA','Kelas','NIM','Nama','Dosen pengampu (reviewer)',...Array.from({length:15},(_,i)=>'A'+(i+1)),'Aspek terbuka','Skor terbuka','Nilai angka','Huruf','Aspek terisi','Aspek susulan','Komentar','Waktu'];
-  return [head.map(q).join(','),...rows().map(r=>[r.spa,r.kelas,r.nim,r.nama,r.dosen,...r.skor.map(v=>v||''),r.openName,r.openSkor||'',r.nilai,r.huruf,r.terisi,(r.susulan||[]).join(' '),r.komentar,r.waktu].map(q).join(','))].join('\n');
+  const rs=rows(),M=Math.max(1,...rs.map(r=>(r.aspek||[]).length));
+  const head=['SPA','Kelas','NIM','Nama','Dosen pengampu (reviewer)',...Array.from({length:M},(_,i)=>'A'+(i+1)),'Aspek terbuka','Skor terbuka','Nilai angka','Huruf','Aspek terisi','Aspek susulan','Komentar','Waktu'];
+  return [head.map(q).join(','),...rs.map(r=>[r.spa,r.kelas,r.nim,r.nama,r.dosen,...Array.from({length:M},(_,i)=>(r.skor||[])[i]||''),r.openName,r.openSkor||'',r.nilai,r.huruf,r.terisi,(r.susulan||[]).join(' '),r.komentar,r.waktu].map(q).join(','))].join('\n');
 }
 function renderRekap(){
   const rs=rows();
   $('rekapT').innerHTML=rs.length?`<thead><tr><th>SPA</th><th>Kelas</th><th>NIM</th><th>Nama</th><th>Dosen pengampu</th><th>Karya</th><th>Terisi</th><th>Susulan</th><th>Nilai</th><th>Huruf</th><th>Aksi</th></tr></thead><tbody>`+
     rs.map(r=>{const k=karya[kKey(r.spa,r.nim)],nk=k?Object.keys(k.files||{}).filter(i=>i!=='o'&&(k.files[i]||[]).length).length:0;
-      return `<tr><td>${esc(r.spa)}</td><td>${esc(r.kelas)}</td><td>${esc(r.nim)}</td><td>${esc(r.nama)}</td><td>${esc(r.dosen)}</td><td class="r">${nk}/15</td><td class="r">${esc(r.terisi)}/15</td><td>${(r.susulan||[]).length?`<span class="chip sus">${esc(r.susulan.length)} aspek</span>`:'–'}</td><td class="r">${esc(r.nilai??'–')}</td><td>${esc(r.huruf)}</td><td><button class="lnk" data-open="${esc(r.id)}">Buka</button> · <button class="lnk" data-del="${esc(r.id)}" style="color:var(--red)">Hapus</button></td></tr>`}).join('')+'</tbody>'
+      return `<tr><td>${esc(r.spa)}</td><td>${esc(r.kelas)}</td><td>${esc(r.nim)}</td><td>${esc(r.nama)}</td><td>${esc(r.dosen)}</td><td class="r">${nk}/${(r.aspek||[]).length}</td><td class="r">${esc(r.terisi)}/${(r.aspek||[]).length}</td><td>${(r.susulan||[]).length?`<span class="chip sus">${esc(r.susulan.length)} aspek</span>`:'–'}</td><td class="r">${esc(r.nilai??'–')}</td><td>${esc(r.huruf)}</td><td><button class="lnk" data-open="${esc(r.id)}">Buka</button> · <button class="lnk" data-del="${esc(r.id)}" style="color:var(--red)">Hapus</button></td></tr>`}).join('')+'</tbody>'
     :'<tbody><tr><td class="empty">Belum ada penilaian tersimpan.</td></tr></tbody>';
   renderBelum();
 }
@@ -261,7 +265,7 @@ function renderU(){
   const rec=karya[kKey(U.spa,U.nim)],list=aspek(U.spa);let n=0;
   $('uList').innerHTML=list.map((a,i)=>{const f=(rec&&rec.files&&rec.files[i])||[];if(f.length)n++;
     return `<div class="asp"><div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}</div><div class="kr">${f.length?thumbs(rec,f,i,U.kode,true):'<span class="chip sus">Belum diunggah — susulan</span>'}</div><div class="up"><button class="btn${f.length?' g':''}" data-uu="${i}">${f.length?'Tambah berkas':'Unggah karya'}</button></div></div>`}).join('');
-  $('uCount').textContent=`${n}/15 aspek sudah ada karya`+(n<15?` · ${15-n} susulan`:'');
+  $('uCount').textContent=`${n}/${list.length} aspek sudah ada karya`+(n<list.length?` · ${list.length-n} susulan`:'');
 }
 const upick=document.createElement('input');upick.type='file';upick.multiple=true;upick.accept='image/jpeg,image/png,image/webp,application/pdf';
 let uIdx=null;
@@ -288,7 +292,7 @@ $('kodeSave').onclick=async()=>{
 };
 function showAsp(){$('aText').value=aspek($('aSpa').value).join('\n');$('aMsg').textContent=aspekCfg[$('aSpa').value]?'Memakai aspek yang disesuaikan.':'Memakai aspek bawaan.'}
 $('aSpa').onchange=showAsp;
-$('aSave').onclick=async()=>{const l=$('aText').value.split('\n').map(s=>s.trim()).filter(Boolean);if(l.length!==15){$('aMsg').textContent=`Harus tepat 15 aspek (sekarang ${l.length}).`;return}
+$('aSave').onclick=async()=>{const l=$('aText').value.split('\n').map(s=>s.trim()).filter(Boolean);if(l.length<AMIN||l.length>AMAX){$('aMsg').textContent=`Jumlah aspek harus ${AMIN}–${AMAX} (sekarang ${l.length}).`;return}
   aspekCfg[$('aSpa').value]=l;try{await commit([]);showAsp();if($('aSpa').value===S.spa&&!S.aspekSnap)renderAsp()}catch(e){$('aMsg').textContent='Gagal menyimpan: '+(e.error||'')}};
 $('aDef').onclick=async()=>{delete aspekCfg[$('aSpa').value];try{await commit([])}catch(e){}showAsp();if($('aSpa').value===S.spa&&!S.aspekSnap)renderAsp()};
 $('drvSave').onclick=async e=>{

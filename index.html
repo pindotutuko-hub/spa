@@ -12,7 +12,8 @@
    PICTURE: form itu sendiri + kartu nilai besar seperti stempel di kop gambar.
    COLOUR/TYPE: putih kertas, tinta biru-hitam, biru cobalt untuk pilihan, merah pensil untuk peringatan; Archivo + Archivo Narrow.
    LAYOUT: kop gambar di atas, form satu kolom kiri, kartu nilai lengket di kanan; menumpuk di bawah 900px. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1320);--paper:light-dark(#f4f6fb,#151c2e);--ink:light-dark(#141b2b,#e6eaf5);--mute:light-dark(#5b6478,#9aa4bc);--line:light-dark(#d5dbe8,#2a344c);--blue:light-dark(#1240e0,#7d9bff);--blue2:light-dark(#e6ecff,#1c2a55);--red:light-dark(#c8321f,#ff8a76);--ok:light-dark(#1b7a4a,#6fd6a1)}
+/* Nada terakota (v1.1.0). Nama token --blue dipertahankan sebagai warna aksen. */
+:root{color-scheme:light dark;--bg:light-dark(#fffcf9,#17110e);--paper:light-dark(#f9f1eb,#211915);--ink:light-dark(#2b1a13,#f3e9e3);--mute:light-dark(#6d5a50,#b9a397);--line:light-dark(#e7d5c9,#3e2f27);--blue:light-dark(#b0502a,#e8936b);--blue2:light-dark(#f8e3d7,#43261a);--top:light-dark(#b0502a,#7c3519);--red:light-dark(#a3201b,#ff8a80);--ok:light-dark(#1b7a4a,#6fd6a1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -29,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <body>
 
 <style>
-.top{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.top{background:var(--top);color:#fff;padding:18px max(4vw,16px) 0}
 .tb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;max-width:1240px;margin:0 auto}
 .tb h1{font-size:clamp(24px,3.4vw,40px);font-weight:800}
 .tb p{margin:6px 0 0;opacity:.88;font-size:15px}
@@ -73,7 +74,7 @@ label.l{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
 input[type=text],select,textarea{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 textarea{min-height:110px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:var(--bg);font-weight:600;cursor:pointer}
 .btn.g{background:transparent;color:var(--blue)}
 .btn.r{border-color:var(--red);color:var(--red);background:transparent}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -117,7 +118,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .lk input{position:absolute;opacity:0;width:1px;height:1px}
 .lk label{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:700;background:var(--bg);font-variant-numeric:tabular-nums;transition:background .12s}
 .lk label:hover{border-color:var(--blue)}
-.lk input:checked+label{background:var(--blue);border-color:var(--blue);color:#fff}
+.lk input:checked+label{background:var(--blue);border-color:var(--blue);color:var(--bg)}
 .lk input:focus-visible+label{outline:3px solid var(--blue);outline-offset:1px}
 .sc{grid-column:2;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .up{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
@@ -138,7 +139,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <div class="sec card">
     <h2>Aspek terbuka <small>opsional — dihitung bila nama aspek dan skor diisi</small></h2>
     <div class="asp" id="openWrap">
-      <div class="no">16</div>
+      <div class="no" id="openNo">15</div>
       <div><input type="text" id="openName" placeholder="Tulis aspek yang dinilai, mis. inovasi material lokal"></div>
     </div>
   </div>
@@ -164,14 +165,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .gc .k{font-size:13px;opacity:.75}
 .big{display:flex;align-items:baseline;gap:14px;margin:6px 0 4px}
 .big .num{font-size:clamp(48px,7vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.big .let{font-size:40px;font-weight:800;color:light-dark(#9fb6ff,#1240e0)}
+.big .let{font-size:40px;font-weight:800;color:light-dark(#f2a985,#b0502a)}
 .st{font-size:14px;margin:4px 0 12px}
 .pb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--bg) 25%,transparent);overflow:hidden}
-.pb i{display:block;height:100%;background:light-dark(#9fb6ff,#1240e0);width:0;transition:width .2s}
+.pb i{display:block;height:100%;background:light-dark(#f2a985,#b0502a);width:0;transition:width .2s}
 .mini{margin-top:14px;display:grid;gap:3px}
 .mini div{display:grid;grid-template-columns:2em minmax(0,1fr) 2em;gap:6px;align-items:center;font-size:12px}
 .mini span.b{height:6px;border-radius:3px;background:color-mix(in srgb,var(--bg) 20%,transparent)}
-.mini span.b i{display:block;height:100%;border-radius:3px;background:light-dark(#9fb6ff,#1240e0)}
+.mini span.b i{display:block;height:100%;border-radius:3px;background:light-dark(#f2a985,#b0502a)}
 .mini em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .scale{margin-top:14px;font-size:13px}
 .scale table{width:100%;border-collapse:collapse}
@@ -267,9 +268,9 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
     <p class="hint" id="drvMsg"></p>
   </div>
   <div class="sec card">
-    <h2>Daftar 15 aspek per mata kuliah</h2>
+    <h2>Daftar aspek per mata kuliah</h2>
     <div class="row"><label class="l" style="flex:1">Mata kuliah<select id="aSpa"></select></label></div>
-    <label class="l" style="margin-top:10px">Satu aspek per baris (tepat 15 baris)<textarea id="aText" style="min-height:360px"></textarea></label>
+    <label class="l" style="margin-top:10px">Satu aspek per baris (5–20 baris)<textarea id="aText" style="min-height:360px"></textarea></label>
     <div class="row" style="margin-top:10px">
       <button class="btn" id="aSave">Simpan aspek</button>
       <button class="btn g" id="aDef">Kembalikan ke bawaan</button>
@@ -316,10 +317,10 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <tr><td>7–8</td><td>Baik: tepat, lengkap, dan konsisten</td></tr>
   <tr><td>9–10</td><td>Sangat baik: matang, inovatif, setara karya rujukan</td></tr></table>
   <h2>Cara menghitung</h2>
-  <p>Nilai angka = rata-rata skor aspek yang sudah diisi × 10, dibulatkan ke bilangan bulat terdekat untuk menentukan huruf. Ke-15 aspek berbobot sama. Aspek terbuka ikut dihitung (jadi 16 aspek) hanya bila nama aspek dan skornya diisi. Selama belum ke-15 aspek dinilai, nilai berstatus <b>sementara</b>.</p>
+  <p>Nilai angka = rata-rata skor aspek yang sudah diisi × 10, dibulatkan ke bilangan bulat terdekat untuk menentukan huruf. Semua aspek berbobot sama. Aspek terbuka ikut dihitung (menjadi 15 aspek bila daftar bawaan 14 aspek dipakai) hanya bila nama aspek dan skornya diisi. Selama belum semua aspek dinilai, nilai berstatus <b>sementara</b>.</p>
   <p>Huruf mengikuti Panduan Rentang Nilai pada FORM.LADS.PSA.02 apa adanya: 80–100 A+, 76–79 A-, 71–75 B+, 66–70 B, 63–65 B-, 60–62 C+, 56–59 C, 45–55 D. Panduan form tidak memuat rentang di bawah 45 dan tidak memuat huruf “A”; periksa kembali dengan pedoman akademik UNMER sebelum nilai dijadikan nilai akhir.</p>
   <h2>Aspek per jenjang SPA</h2>
-  <p>Daftar 15 aspek tiap SPA adalah rubrik bawaan yang disusun berjenjang, dari bangunan sederhana (SPA I) hingga perancangan kawasan (SPA VI). Rubrik ini bukan kutipan RPS resmi: sesuaikan di menu Pengaturan agar cocok dengan CPMK/RPS tiap SPA. Perubahan berlaku untuk penilaian berikutnya; penilaian lama tetap menyimpan nama aspek saat dinilai.</p>
+  <p>Aspek bawaan adalah 14 produk karya yang sama untuk SPA I–VI: Pendahuluan (deskripsi, dsb.); Konsep (bentuk, dsb.); Analisis tapak; Program ruang, hubungan ruang, dsb.; Site plan; Layout plan; Denah parsial; Tampak parsial; Potongan parsial; Tampak dan potongan keseluruhan; Perspektif interior; Perspektif eksterior; Detail arsitektural; Maket. Daftar ini dapat disesuaikan per SPA di menu Pengaturan (5–20 aspek). Perubahan berlaku untuk penilaian berikutnya; penilaian lama tetap menyimpan nama aspek saat dinilai.</p>
   <h2>Penyimpanan dan batasan</h2>
   <ul>
     <li>Penilaian, kode unggah, dan aspek tersimpan di server pindotutuko.id (di luar folder publik), dengan riwayat 30 revisi terakhir. Bila dua dosen menyimpan bersamaan, perubahan digabung otomatis.</li>
@@ -332,6 +333,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.1.0 — 11 Desember 2026.</b> Aspek bawaan diganti menjadi 14 produk karya (Pendahuluan sampai Maket) untuk SPA I–VI; jumlah aspek kini dapat 5–20; nada warna terakota.</li>
     <li><b>1.0.0 — 11 Desember 2026.</b> Rilis pertama di pindotutuko.id: unggah karya mahasiswa per aspek dengan kode kelas, penilaian Likert 1–10 untuk 15 aspek + 1 aspek terbuka, status susulan, dosen pengampu sebagai reviewer (data SIAKAD 20261), rekap dan CSV, penerusan berkas ke Google Drive prodi.</li>
   </ul>
   <p class="hint">Dibuat oleh Pindo Tutuko</p>
@@ -350,13 +352,9 @@ footer{border-top:1px solid var(--line);padding:16px max(4vw,16px);font-size:13p
 /* Data kelas & aspek — sumber: form Showcase FORM.LADS.PSA (Drive) dan SIAKAD 20261 (dicek 11-12-2026) */
 const ROMAN=['I','II','III','IV','V','VI'];
 const FOKUS={I:'Fokus bawaan: bangunan sederhana skala kecil — ruang, bentuk, dan konstruksi dasar.',II:'Fokus bawaan: bangunan fungsi tunggal skala kecil–menengah — respons tapak dan iklim tropis.',III:'Fokus bawaan: bangunan fungsi majemuk bertingkat rendah — integrasi struktur dan utilitas.',IV:'Fokus bawaan: bangunan bertingkat menengah dalam konteks kawasan — pendekatan kontekstual dan berkelanjutan.',V:'Fokus bawaan: bangunan kompleks/bertingkat tinggi atau bentang lebar — integrasi teknologi bangunan.',VI:'Fokus bawaan: perancangan kawasan/kompleks terpadu — integrasi arsitektur dan kota.'};
-const DEF={
-I:['Pemahaman program ruang dan kebutuhan pengguna','Analisis tapak sederhana (orientasi, akses, matahari, angin)','Konsep perancangan dan gagasan bentuk','Organisasi ruang dan hubungan antarruang','Besaran ruang, dimensi, dan ergonomi','Komposisi massa, bentuk, dan proporsi','Prinsip estetika dasar (irama, keseimbangan, hierarki)','Pencahayaan dan penghawaan alami','Logika struktur dan konstruksi sederhana','Pemilihan dan pengolahan material','Kelengkapan gambar (situasi, denah, tampak, potongan)','Teknik gambar dan standar notasi','Presentasi visual (perspektif/3D, tata letak panel)','Maket / model studi','Komunikasi lisan dan argumentasi desain'],
-II:['Identifikasi masalah dan tujuan perancangan','Program ruang dan analisis aktivitas pengguna','Analisis tapak dan lingkungan sekitar','Konsep dan tema perancangan','Zoning dan organisasi ruang','Sirkulasi pengguna dan aksesibilitas','Tata massa dan bentuk bangunan','Respons iklim tropis (orientasi, pembayangan, ventilasi silang)','Sistem struktur dan konstruksi','Material dan ekspresi fasad','Ruang luar dan lansekap tapak','Kelengkapan dan ketepatan gambar arsitektur','Kualitas grafis dan tata letak presentasi','Maket / model 3D','Komunikasi lisan dan argumentasi desain'],
-III:['Rumusan permasalahan dan kriteria desain','Program ruang fungsi majemuk dan besaran ruang','Analisis tapak dan regulasi (KDB, KLB, GSB)','Konsep dan pendekatan perancangan','Organisasi ruang horizontal dan vertikal','Sirkulasi, aksesibilitas, dan jalur evakuasi','Bentuk, massa, dan karakter bangunan','Sistem struktur dan modul/grid','Utilitas bangunan (air bersih, air kotor, listrik)','Kenyamanan termal, pencahayaan, dan akustik','Material, fasad, dan detail arsitektural','Ruang luar, parkir, dan lansekap','Kelengkapan gambar pra-rancangan','Kualitas presentasi visual dan maket','Komunikasi lisan dan argumentasi desain'],
-IV:['Kajian konteks kawasan dan isu perancangan','Kajian preseden dan landasan teori','Program ruang dan kelayakan fungsi','Analisis tapak dan regulasi tata bangunan','Konsep kontekstual dan tema desain','Organisasi ruang dan efisiensi denah','Sirkulasi, transportasi vertikal, dan evakuasi','Gubahan massa dan hubungan dengan lingkungan sekitar','Sistem struktur bangunan bertingkat','Sistem utilitas dan proteksi kebakaran','Strategi bangunan hijau dan efisiensi energi','Fasad, material, dan detail','Kelengkapan gambar rancangan dan detail','Kualitas presentasi visual dan maket','Komunikasi lisan dan argumentasi desain'],
-V:['Perumusan masalah dan pendekatan perancangan','Kajian teori, preseden, dan standar tipologi','Program ruang kompleks dan besaran ruang','Analisis tapak, regulasi, dan dampak lingkungan','Konsep perancangan dan inovasi gagasan','Zonasi fungsi dan organisasi ruang','Sirkulasi kompleks, transportasi vertikal, dan keselamatan','Gubahan massa, bentuk, dan citra bangunan','Sistem struktur lanjut (bertingkat tinggi/bentang lebar)','Integrasi utilitas, MEP, dan proteksi kebakaran','Kinerja bangunan (energi, termal, cahaya, akustik)','Selubung bangunan, material, dan detail konstruksi','Kelengkapan dan ketepatan gambar teknis','Kualitas presentasi visual, model, dan 3D','Komunikasi lisan dan argumentasi desain'],
-VI:['Identifikasi isu kawasan dan rumusan masalah','Kajian teori, kebijakan, dan preseden kawasan','Analisis konteks kawasan (fisik, sosial, ekonomi, budaya)','Program kawasan dan komposisi fungsi','Konsep perancangan kawasan','Tata guna lahan dan intensitas (KDB, KLB, KDH)','Struktur ruang, jaringan jalan, dan sirkulasi','Ruang terbuka publik dan lansekap','Tata massa, figure-ground, dan citra kawasan','Rancangan bangunan utama (denah, tampak, potongan)','Integrasi infrastruktur dan utilitas kawasan','Keberlanjutan dan ketahanan lingkungan','Kelengkapan gambar kawasan dan bangunan','Kualitas presentasi visual dan maket kawasan','Komunikasi lisan dan argumentasi desain']};
+/* Aspek produk karya (ditetapkan Kokok, 11-12-2026) — sama untuk SPA I–VI; dapat disesuaikan per SPA di Pengaturan. */
+const ASPEK_KARYA=['Pendahuluan (deskripsi, dsb.)','Konsep (bentuk, dsb.)','Analisis tapak','Program ruang, hubungan ruang, dsb.','Site plan','Layout plan','Denah parsial','Tampak parsial','Potongan parsial','Tampak dan potongan keseluruhan','Perspektif interior','Perspektif eksterior','Detail arsitektural','Maket'];
+const DEF=Object.fromEntries(ROMAN.map(r=>[r,ASPEK_KARYA]));
 const D={PS:'Ir. PHILIPUS AGUS SUKANDAR, MT.',SD:'SEPTI DWI CAHYANI, ST., MT.',PT:'Prof. PINDO TUTUKO, ST., MT., Ph.D., PgDip.',SM:'SARI MAWADDAHNI, S.T., M.Ars.',NB:'Dr. Ir. NURHAMDOKO BONIFACIUS, MT.',EW:'Dr. Ir. ERLINA LAKSMIANI WAHJUTAMI, MT.',IS:'Dr. Ir. IMAM SANTOSO, MT.',DP:'Dr. DINA POERWONINGSIH, ST., MT.',RW:'Prof. Ir. RESPATI WIKANTIYOSO, MSA., Ph.D.',EN:'Dr. Ir. ERNA WINANSIH, M.T.',HB:'Ir. HERY BUDIYANTO, MSA., Ph.D.',RJ:'RAZQYAN MAS BIMATYUGRA JATI, S.T., Ars., M.Ars'};
 const R=(s,k,d,list)=>({spa:s,kelas:k,dosen:D[d],mhs:list.split(';').map(x=>{x=x.trim();return[x.slice(0,11),x.slice(12)]})});
 const KELAS=[
@@ -392,11 +390,13 @@ const huruf=n=>{if(n==null)return'';const r=Math.round(n);for(const[a,b,h]of SCA
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.0.0';
+const VERSI='1.1.0';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
 let aspekCfg={},kodeCfg={},records={},karya={},rev=0,driveInfo={aktif:false};
-const aspek=s=>(aspekCfg[s]&&aspekCfg[s].length===15)?aspekCfg[s]:DEF[s];
-const S={spa:'II',kelas:'',scores:Array(15).fill(0),open:0,aspekSnap:null};
+const AMIN=5,AMAX=20;
+const aspek=s=>(aspekCfg[s]&&aspekCfg[s].length>=AMIN&&aspekCfg[s].length<=AMAX)?aspekCfg[s]:DEF[s];
+const NA=()=>(S.aspekSnap||aspek(S.spa)).length;
+const S={spa:'II',kelas:'',scores:[],open:0,aspekSnap:null};
 const kKey=(spa,nim)=>`${spa}_${String(nim||'').replace(/[^0-9A-Za-z]/g,'')}`;
 const curK=()=>karya[kKey(S.spa,$('nim').value)];
 const hasKarya=i=>((curK()?.files?.[i])||[]).length>0;
@@ -442,6 +442,7 @@ const upRow=key=>`<div class="up"><button class="btn g" data-up="${key}">Unggah 
 function renderAsp(){
   const list=S.aspekSnap||aspek(S.spa);
   $('aspList').innerHTML=list.map((a,i)=>`<div class="asp"><div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}</div><div class="kr" data-karya="${i}"></div>${likert('a'+i,S.scores[i],!hasKarya(i)&&!S.scores[i])}${upRow(i)}</div>`).join('');
+  $('openNo').textContent=String(list.length+1).padStart(2,'0');
   const ow=$('openWrap');ow.querySelectorAll('.lk,.sc,.up,.kr').forEach(e=>e.remove());
   ow.insertAdjacentHTML('beforeend','<div class="kr" data-karya="o"></div>'+likert('ao',S.open)+upRow('o'));
   showInfo();renderKarya();calc();
@@ -464,12 +465,12 @@ document.addEventListener('change',e=>{const t=e.target;if(t.type!=='radio')retu
 $('openName').oninput=calc;
 function calc(){
   const f=S.scores.filter(v=>v>0),useOpen=S.open>0&&$('openName').value.trim(),all=useOpen?[...f,S.open]:f;
-  const n=f.length,sus=S.scores.filter((v,i)=>!v&&!hasKarya(i)).length;
-  $('aspCount').textContent=`${n}/15 dinilai`+(sus?` · ${sus} susulan`:'');$('gBar').style.width=(n/15*100)+'%';
+  const n=f.length,N=NA(),sus=S.scores.filter((v,i)=>!v&&!hasKarya(i)).length;
+  $('aspCount').textContent=`${n}/${N} dinilai`+(sus?` · ${sus} susulan`:'');$('gBar').style.width=(n/N*100)+'%';
   if(!all.length){$('gNum').textContent='–';$('gLet').textContent='';$('gSt').textContent='Belum ada aspek yang dinilai'+(sus?` · ${sus} aspek menunggu susulan`:'');hl('');$('gMini').innerHTML='';return null}
   const avg=all.reduce((a,b)=>a+b,0)/all.length,na=avg*10,h=huruf(na);
   $('gNum').textContent=na.toFixed(1).replace('.',',');$('gLet').textContent=h;
-  $('gSt').textContent=(n<15?`Sementara — ${n} dari 15 aspek dinilai`:'Lengkap — 15 aspek dinilai')+(sus?` · ${sus} aspek menunggu susulan`:'')+(useOpen?' + aspek terbuka':'')+(h==='E'?' · di luar panduan form':'');
+  $('gSt').textContent=(n<N?`Sementara — ${n} dari ${N} aspek dinilai`:`Lengkap — ${N} aspek dinilai`)+(sus?` · ${sus} aspek menunggu susulan`:'')+(useOpen?' + aspek terbuka':'')+(h==='E'?' · di luar panduan form':'');
   hl(h);const cnt=Array(10).fill(0);all.forEach(v=>cnt[v-1]++);const mx=Math.max(...cnt);
   $('gMini').innerHTML=cnt.map((c,i)=>`<div><span>${i+1}</span><span class="b"><i style="width:${mx?c/mx*100:0}%"></i></span><em>${c||''}</em></div>`).reverse().join('');
   return{na,h,avg,n,sus};
@@ -490,11 +491,11 @@ function applyRec(r){
   if(r.kelas){S.kelas=r.kelas;$('kelas').value=r.kelas;fillMhs()}
   $('mhs').value=[...$('mhs').options].some(o=>o.value===r.nim)?r.nim:'_';
   $('nim').value=r.nim;$('nama').value=r.nama;setDosen(r.dosen);
-  S.scores=(r.skor||[]).slice(0,15);while(S.scores.length<15)S.scores.push(0);
-  S.open=r.openSkor||0;$('openName').value=r.openName||'';$('komentar').value=r.komentar||'';S.aspekSnap=r.aspek||null;renderAsp();
+  S.aspekSnap=r.aspek||null;const N=NA();S.scores=(r.skor||[]).slice(0,N);while(S.scores.length<N)S.scores.push(0);
+  S.open=r.openSkor||0;$('openName').value=r.openName||'';$('komentar').value=r.komentar||'';renderAsp();
 }
 function loadExisting(){const r=records[recId()];if(r){applyRec(r);msg('Penilaian sebelumnya dimuat untuk diperbarui.')}else clearScores();if(CFG&&$('nim').value)refreshKarya()}
-function clearScores(){S.scores=Array(15).fill(0);S.open=0;S.aspekSnap=null;$('openName').value='';$('komentar').value='';renderAsp()}
+function clearScores(){S.aspekSnap=null;S.scores=Array(NA()).fill(0);S.open=0;$('openName').value='';$('komentar').value='';renderAsp()}
 function msg(t,bad){const m=$('saveMsg');m.textContent=t;m.style.color=bad?'var(--red)':'var(--ok)'}
 function valid(){
   if(!$('nama').value.trim()&&!$('nim').value.trim()){msg('Pilih atau isi mahasiswa terlebih dahulu.',1);return false}
@@ -519,7 +520,7 @@ let pendingIds=[];
 async function commit(ids){pendingIds=ids;try{return await pushAll()}finally{pendingIds=[]}}
 $('save').onclick=async()=>{
   if(!valid())return;const r=collect();records[r.id]=r;
-  try{const w=await commit([r.id]);msg(`Tersimpan ${r.waktu} — ${r.nama||r.nim}: ${r.nilai??'–'} (${r.huruf||'–'})${r.terisi<15?', status sementara':''}${r.susulan.length?`, ${r.susulan.length} aspek susulan`:''}.`+(w==='local'?' (mode coba: tersimpan di peramban ini)':''));renderRekap()}
+  try{const w=await commit([r.id]);msg(`Tersimpan ${r.waktu} — ${r.nama||r.nim}: ${r.nilai??'–'} (${r.huruf||'–'})${r.terisi<r.aspek.length?', status sementara':''}${r.susulan.length?`, ${r.susulan.length} aspek susulan`:''}.`+(w==='local'?' (mode coba: tersimpan di peramban ini)':''));renderRekap()}
   catch(e){msg('Gagal menyimpan: '+(e.error||'')+(e.status===401?' — silakan login ulang.':''),1)}
 };
 $('reset').onclick=()=>{$('mhs').value='';$('nim').value='';$('nama').value='';clearScores();msg('')};
@@ -585,23 +586,24 @@ function rekapText(r){
   const L=[`REKAP PENILAIAN SHOWCASE — Studio Perancangan Arsitektur ${r.spa}`,'Semester Gasal 2026/2027 · Program Studi Arsitektur UNMER Malang','',
   `NIM            : ${r.nim}`,`Nama           : ${r.nama}`,`Kelas          : ${r.kelas||'-'}`,`Dosen pengampu : ${r.dosen} (reviewer)`,`Waktu          : ${r.waktu}`,'','Skor aspek (Likert 1–10):'];
   r.aspek.forEach((a,i)=>L.push(`${String(i+1).padStart(2,'0')}. ${a}: ${r.skor[i]||'-'}`));
-  if(r.openName)L.push(`16. [Aspek terbuka] ${r.openName}: ${r.openSkor||'-'}`);
-  L.push('',`Nilai angka    : ${r.nilai??'-'}`,`Nilai huruf    : ${r.huruf||'-'}${r.terisi<15?' (sementara, '+r.terisi+'/15 aspek)':''}`,...((r.susulan||[]).length?[`Susulan karya  : aspek ${r.susulan.join(', ')}`]:[]),'',`Komentar: ${r.komentar||'-'}`);
-  const k=karya[kKey(r.spa,r.nim)],fl=k?Object.entries(k.files||{}).flatMap(([i,a])=>a.filter(f=>f.drive).map(f=>`${i==='o'?'16':String(+i+1).padStart(2,'0')} · ${f.name}: ${f.drive}`)):[];
+  if(r.openName)L.push(`${String(r.aspek.length+1).padStart(2,'0')}. [Aspek terbuka] ${r.openName}: ${r.openSkor||'-'}`);
+  L.push('',`Nilai angka    : ${r.nilai??'-'}`,`Nilai huruf    : ${r.huruf||'-'}${r.terisi<r.aspek.length?' (sementara, '+r.terisi+'/'+r.aspek.length+' aspek)':''}`,...((r.susulan||[]).length?[`Susulan karya  : aspek ${r.susulan.join(', ')}`]:[]),'',`Komentar: ${r.komentar||'-'}`);
+  const k=karya[kKey(r.spa,r.nim)],fl=k?Object.entries(k.files||{}).flatMap(([i,a])=>a.filter(f=>f.drive).map(f=>`${i==='o'?'Terbuka':String(+i+1).padStart(2,'0')} · ${f.name}: ${f.drive}`)):[];
   if(fl.length)L.push('','Berkas karya di Google Drive:',...fl);
   L.push('','Dibuat oleh Pindo Tutuko — Penilaian SPA v'+VERSI);return L.join('\n');
 }
 const rows=()=>Object.values(records).filter(r=>(!$('fSpa').value||r.spa===$('fSpa').value)&&(!$('fDosen').value||r.dosen===$('fDosen').value)).sort((a,b)=>(a.spa+a.kelas+a.nim).localeCompare(b.spa+b.kelas+b.nim));
 function csv(){
   const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
-  const head=['SPA','Kelas','NIM','Nama','Dosen pengampu (reviewer)',...Array.from({length:15},(_,i)=>'A'+(i+1)),'Aspek terbuka','Skor terbuka','Nilai angka','Huruf','Aspek terisi','Aspek susulan','Komentar','Waktu'];
-  return [head.map(q).join(','),...rows().map(r=>[r.spa,r.kelas,r.nim,r.nama,r.dosen,...r.skor.map(v=>v||''),r.openName,r.openSkor||'',r.nilai,r.huruf,r.terisi,(r.susulan||[]).join(' '),r.komentar,r.waktu].map(q).join(','))].join('\n');
+  const rs=rows(),M=Math.max(1,...rs.map(r=>(r.aspek||[]).length));
+  const head=['SPA','Kelas','NIM','Nama','Dosen pengampu (reviewer)',...Array.from({length:M},(_,i)=>'A'+(i+1)),'Aspek terbuka','Skor terbuka','Nilai angka','Huruf','Aspek terisi','Aspek susulan','Komentar','Waktu'];
+  return [head.map(q).join(','),...rs.map(r=>[r.spa,r.kelas,r.nim,r.nama,r.dosen,...Array.from({length:M},(_,i)=>(r.skor||[])[i]||''),r.openName,r.openSkor||'',r.nilai,r.huruf,r.terisi,(r.susulan||[]).join(' '),r.komentar,r.waktu].map(q).join(','))].join('\n');
 }
 function renderRekap(){
   const rs=rows();
   $('rekapT').innerHTML=rs.length?`<thead><tr><th>SPA</th><th>Kelas</th><th>NIM</th><th>Nama</th><th>Dosen pengampu</th><th>Karya</th><th>Terisi</th><th>Susulan</th><th>Nilai</th><th>Huruf</th><th>Aksi</th></tr></thead><tbody>`+
     rs.map(r=>{const k=karya[kKey(r.spa,r.nim)],nk=k?Object.keys(k.files||{}).filter(i=>i!=='o'&&(k.files[i]||[]).length).length:0;
-      return `<tr><td>${esc(r.spa)}</td><td>${esc(r.kelas)}</td><td>${esc(r.nim)}</td><td>${esc(r.nama)}</td><td>${esc(r.dosen)}</td><td class="r">${nk}/15</td><td class="r">${esc(r.terisi)}/15</td><td>${(r.susulan||[]).length?`<span class="chip sus">${esc(r.susulan.length)} aspek</span>`:'–'}</td><td class="r">${esc(r.nilai??'–')}</td><td>${esc(r.huruf)}</td><td><button class="lnk" data-open="${esc(r.id)}">Buka</button> · <button class="lnk" data-del="${esc(r.id)}" style="color:var(--red)">Hapus</button></td></tr>`}).join('')+'</tbody>'
+      return `<tr><td>${esc(r.spa)}</td><td>${esc(r.kelas)}</td><td>${esc(r.nim)}</td><td>${esc(r.nama)}</td><td>${esc(r.dosen)}</td><td class="r">${nk}/${(r.aspek||[]).length}</td><td class="r">${esc(r.terisi)}/${(r.aspek||[]).length}</td><td>${(r.susulan||[]).length?`<span class="chip sus">${esc(r.susulan.length)} aspek</span>`:'–'}</td><td class="r">${esc(r.nilai??'–')}</td><td>${esc(r.huruf)}</td><td><button class="lnk" data-open="${esc(r.id)}">Buka</button> · <button class="lnk" data-del="${esc(r.id)}" style="color:var(--red)">Hapus</button></td></tr>`}).join('')+'</tbody>'
     :'<tbody><tr><td class="empty">Belum ada penilaian tersimpan.</td></tr></tbody>';
   renderBelum();
 }
@@ -652,7 +654,7 @@ function renderU(){
   const rec=karya[kKey(U.spa,U.nim)],list=aspek(U.spa);let n=0;
   $('uList').innerHTML=list.map((a,i)=>{const f=(rec&&rec.files&&rec.files[i])||[];if(f.length)n++;
     return `<div class="asp"><div class="no">${String(i+1).padStart(2,'0')}</div><div class="at">${esc(a)}</div><div class="kr">${f.length?thumbs(rec,f,i,U.kode,true):'<span class="chip sus">Belum diunggah — susulan</span>'}</div><div class="up"><button class="btn${f.length?' g':''}" data-uu="${i}">${f.length?'Tambah berkas':'Unggah karya'}</button></div></div>`}).join('');
-  $('uCount').textContent=`${n}/15 aspek sudah ada karya`+(n<15?` · ${15-n} susulan`:'');
+  $('uCount').textContent=`${n}/${list.length} aspek sudah ada karya`+(n<list.length?` · ${list.length-n} susulan`:'');
 }
 const upick=document.createElement('input');upick.type='file';upick.multiple=true;upick.accept='image/jpeg,image/png,image/webp,application/pdf';
 let uIdx=null;
@@ -679,7 +681,7 @@ $('kodeSave').onclick=async()=>{
 };
 function showAsp(){$('aText').value=aspek($('aSpa').value).join('\n');$('aMsg').textContent=aspekCfg[$('aSpa').value]?'Memakai aspek yang disesuaikan.':'Memakai aspek bawaan.'}
 $('aSpa').onchange=showAsp;
-$('aSave').onclick=async()=>{const l=$('aText').value.split('\n').map(s=>s.trim()).filter(Boolean);if(l.length!==15){$('aMsg').textContent=`Harus tepat 15 aspek (sekarang ${l.length}).`;return}
+$('aSave').onclick=async()=>{const l=$('aText').value.split('\n').map(s=>s.trim()).filter(Boolean);if(l.length<AMIN||l.length>AMAX){$('aMsg').textContent=`Jumlah aspek harus ${AMIN}–${AMAX} (sekarang ${l.length}).`;return}
   aspekCfg[$('aSpa').value]=l;try{await commit([]);showAsp();if($('aSpa').value===S.spa&&!S.aspekSnap)renderAsp()}catch(e){$('aMsg').textContent='Gagal menyimpan: '+(e.error||'')}};
 $('aDef').onclick=async()=>{delete aspekCfg[$('aSpa').value];try{await commit([])}catch(e){}showAsp();if($('aSpa').value===S.spa&&!S.aspekSnap)renderAsp()};
 $('drvSave').onclick=async e=>{

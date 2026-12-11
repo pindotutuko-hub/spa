@@ -323,7 +323,7 @@ function pt_spa_api( $ep ) {
 		$nama  = $g( 'nama' );
 		$asp   = $g( 'aspek' );
 		$label = $g( 'label' );
-		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim || ! preg_match( '/^(0|[1-9]|1[0-4]|o)$/', $asp ) ) {
+		if ( ! pt_spa_ok_spa( $spa ) || '' === $nim || ! preg_match( '/^(0|[1-9]|1[0-9]|o)$/', $asp ) ) {
 			pt_spa_json( array( 'error' => 'Data unggahan tidak lengkap.' ), 400 );
 		}
 		if ( ! pt_spa_boleh_mhs( $spa, $kelas, $g( 'kode' ) ) ) {
@@ -378,7 +378,7 @@ function pt_spa_api( $ep ) {
 			'drive' => '',
 		);
 		/* Teruskan ke Google Drive prodi (bila jembatan aktif). */
-		$an  = 'o' === $asp ? 'A16' : 'A' . str_pad( (string) ( (int) $asp + 1 ), 2, '0', STR_PAD_LEFT );
+		$an  = 'o' === $asp ? 'AT' : 'A' . str_pad( (string) ( (int) $asp + 1 ), 2, '0', STR_PAD_LEFT );
 		$nm  = substr( trim( $an . ' - ' . preg_replace( '#[/\\\\]+#', '-', $label ) ), 0, 90 ) . ' - ' . $orig;
 		$drv = pt_spa_drive_kirim( pt_spa_folder_mhs( $spa, $nim, $nama ), $nm, $mime, (string) file_get_contents( $dest ) );
 		if ( ! is_wp_error( $drv ) ) {
@@ -511,7 +511,7 @@ function pt_spa_api( $ep ) {
 						continue;
 					}
 					$p  = PT_SPA_DATA . '/karya/' . $r['spa'] . '/' . $r['nim'] . '/' . $f['id'] . '.' . $f['ext'];
-					$an = 'o' === (string) $asp ? 'A16' : 'A' . str_pad( (string) ( (int) $asp + 1 ), 2, '0', STR_PAD_LEFT );
+					$an = 'o' === (string) $asp ? 'AT' : 'A' . str_pad( (string) ( (int) $asp + 1 ), 2, '0', STR_PAD_LEFT );
 					$lb = isset( $label[ $r['spa'] ][ $asp ] ) ? sanitize_text_field( (string) $label[ $r['spa'] ][ $asp ] ) : '';
 					$dv = is_file( $p ) ? pt_spa_drive_kirim( pt_spa_folder_mhs( $r['spa'], $r['nim'], $r['nama'] ), substr( trim( $an . ' - ' . $lb ), 0, 90 ) . ' - ' . $f['name'], $f['type'], (string) file_get_contents( $p ) ) : new WP_Error( 'hilang', 'Berkas server hilang.' );
 					if ( is_wp_error( $dv ) ) {
