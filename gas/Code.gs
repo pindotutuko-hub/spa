@@ -104,3 +104,14 @@ function subFolder_(parent, name) {
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
+
+/**
+ * Jalankan sekali bila uji koneksi melaporkan "tidak memiliki izin ... DriveApp".
+ * Memicu persetujuan izin baca+tulis Drive (centang izin Google Drive), lalu
+ * buat versi deploy baru (Deploy → Manage deployments → New version).
+ */
+function izinkanDrive() {
+  var root = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('ROOT_ID'));
+  var f = root.createFolder('_uji_izin'); f.setTrashed(true);
+  Logger.log('Drive OK (baca+tulis): ' + root.getName());
+}

@@ -33,9 +33,12 @@ Tanpa server (mis. membuka `index.html` langsung) aplikasi berjalan dalam **mode
 
 ## Jembatan Google Drive (sekali, di akun arsitektur@unmer.ac.id)
 1. Buka https://script.google.com → *New project* → tempel isi `gas/Code.gs`.
-2. *Project Settings → Script properties*: `SECRET` = kata rahasia panjang; `ROOT_ID` = ID folder induk (opsional).
-3. *Deploy → New deployment → Web app*: **Execute as: Me (arsitektur@unmer.ac.id)**, **Who has access: Anyone** → salin URL `…/exec`.
-4. Di aplikasi (login administrator) → Pengaturan → Jembatan Google Drive prodi: isi URL dan kata rahasia → **Simpan dan uji koneksi**.
+2. Jalankan `siapkan()` sekali: membuat folder induk, SPA I–VI dan 117 folder mahasiswa, serta `ROOT_ID` dan `SECRET` (lihat Log eksekusi).
+3. Jalankan `izinkanDrive()` dan **centang izin Google Drive** (baca+tulis) di jendela persetujuan. Log harus menampilkan "Drive OK (baca+tulis)".
+4. *Deploy → New deployment → Web app*: **Execute as: Me (arsitektur@unmer.ac.id)**, **Who has access: Anyone** → salin URL `…/exec`. Setiap mengubah kode: *Manage deployments → Edit → New version* (URL tetap).
+5. Di aplikasi (login administrator) → Pengaturan → Jembatan Google Drive prodi: isi URL dan kata rahasia → **Simpan dan uji koneksi**.
+
+Catatan: bila Chrome berisi banyak akun Google, lakukan langkah 2–3 di jendela Incognito yang hanya masuk sebagai arsitektur@unmer.ac.id (jendela izin gagal dibuka pada multi-akun).
 
 ## Pengembangan
 ```bash
