@@ -25,6 +25,13 @@
 .pb2 .tr{height:10px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--line) 55%,transparent);position:relative}
 .pb2 .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px}
 .pb2.s1 i{background:var(--s1)}.pb2.s2 i{background:var(--s2)}
+.prk{cursor:pointer;border-radius:8px;padding:2px 4px;margin:0 -4px}.prk:hover,.prk:focus-visible{background:var(--blue2);outline:none}.pchev{font-size:12px;color:var(--mute)}
+.pdet{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);margin:-2px 0 6px}
+.pdet h3{font-size:15px;margin:4px 0 8px}.pdet h4{font-size:13px;margin:0 0 6px;color:var(--mute)}.pdet h4 small{font-weight:400}
+.pcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}@media(max-width:760px){.pcols{grid-template-columns:1fr}}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 90px 7.5em;gap:8px;align-items:center;font-size:12.5px;padding:2px 0}.pl small{color:var(--mute)}.pl .n{font-variant-numeric:tabular-nums;text-align:right}
+.mb{height:8px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--line) 55%,transparent);position:relative;display:block}.mb i{position:absolute;left:0;top:0;bottom:0;background:var(--s1);border-radius:0 4px 4px 0}
+.pbel{margin-top:10px;font-size:13px}.pbel summary{cursor:pointer;font-weight:600}
 .lg{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:4px}.lg i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .lg .s1{background:light-dark(#257de0,#338ced)}.lg .s2{background:light-dark(#f47230,#e76624)}
 .peran{background:var(--blue2);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
@@ -435,7 +442,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   </ol>
   </div>
   <h2>Showcase dan penilaian akhir SPA</h2>
-  <p>Setiap SPA dinilai dua kali: saat <b>Showcase</b> pada pertemuan minggu ke-14 dan pada <b>penilaian akhir SPA</b> di minggu ke-16 (UAS). Penilaian akhir dibuka dosen di menu Pengaturan setelah daftar aspeknya ditetapkan; sebelum itu pilihannya tampil “belum dibuka”. Mahasiswa memilih “Pengumpulan untuk” sebelum mengunggah; dosen memilih “Jenis penilaian” sebelum menilai. Karya, nilai, dan rekap kedua penilaian disimpan terpisah, dan di Google Drive masuk ke subfolder <span class="n">Showcase</span> atau <span class="n">Akhir SPA</span> di folder tiap mahasiswa. Grafik <b>Progres pengumpulan karya</b> menunjukkan berapa mahasiswa tiap SPA yang sudah mengunggah untuk masing-masing penilaian pada periode aktif.</p>
+  <p>Setiap SPA dinilai dua kali: saat <b>Showcase</b> pada pertemuan minggu ke-14 dan pada <b>penilaian akhir SPA</b> di minggu ke-16 (UAS). Penilaian akhir dibuka dosen di menu Pengaturan setelah daftar aspeknya ditetapkan; sebelum itu pilihannya tampil “belum dibuka”. Mahasiswa memilih “Pengumpulan untuk” sebelum mengunggah; dosen memilih “Jenis penilaian” sebelum menilai. Karya, nilai, dan rekap kedua penilaian disimpan terpisah, dan di Google Drive masuk ke subfolder <span class="n">Showcase</span> atau <span class="n">Akhir SPA</span> di folder tiap mahasiswa. Grafik <b>Progres pengumpulan karya</b> menunjukkan berapa mahasiswa tiap SPA yang sudah mengunggah untuk masing-masing penilaian pada periode aktif. Klik baris SPA untuk rincian per kelas dan per aspek; dosen yang login juga melihat nama mahasiswa yang belum mengunggah (tidak tampil di halaman mahasiswa).</p>
   <h2>Halaman mahasiswa dan dosen</h2>
   <p>Di bawah menu tertera penanda halaman. Mahasiswa (tanpa login) melihat <b>Form untuk mahasiswa</b> dengan nada hijau zaitun dan hanya menu Unggah karya serta Panduan. Dosen yang login melihat <b>Form untuk dosen</b> dengan nada terakota beserta menu Penilaian, Rekap, dan Pengaturan.</p>
   <h2>Mode tampilan</h2>
@@ -452,6 +459,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.9.0 — 16 Desember 2026.</b> Grafik progres dapat diklik: rincian per kelas dan per aspek tiap SPA; dosen juga melihat daftar mahasiswa yang belum mengunggah.</li>
     <li><b>1.8.1 — 11 Desember 2026.</b> Ilustrasi aspek dikembalikan ke gambar garis arsitektural buatan aplikasi (contoh gambar dari Wikimedia Commons dilepas).</li>
     <li><b>1.8.0 — 11 Desember 2026.</b> Ilustrasi aspek memakai contoh gambar arsitektur nyata (HABS/Library of Congress dan arsip bersejarah, domain publik; maket CC BY-SA 4.0) dari Wikimedia Commons, lengkap dengan sumber dan lisensi.</li>
     <li><b>1.7.4 — 11 Desember 2026.</b> Jenis berkas karya: PDF, JPG, atau PNG.</li>

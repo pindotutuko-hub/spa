@@ -320,18 +320,27 @@ function pt_spa_api( $ep ) {
 			$t  = pt_spa_tahap( isset( $r['tahap'] ) ? $r['tahap'] : '' );
 			$na = 0;
 			$nb = 0;
+			$o  = &$out[ $r['spa'] ][ $t ];
 			foreach ( (array) ( isset( $r['files'] ) ? $r['files'] : array() ) as $asp => $arr ) {
-				if ( 'o' !== (string) $asp && count( (array) $arr ) ) {
-					$na++;
+				if ( count( (array) $arr ) ) {
+					if ( 'o' !== (string) $asp ) {
+						$na++;
+					}
+					/* Agregat per aspek (jumlah mahasiswa yang sudah mengunggah aspek itu). */
+					$o['asp'][ (string) $asp ] = ( isset( $o['asp'][ (string) $asp ] ) ? $o['asp'][ (string) $asp ] : 0 ) + 1;
 				}
 				$nb += count( (array) $arr );
 			}
 			if ( $nb ) {
+				/* Agregat per kelas (tanpa nama/NIM). */
+				$kl = isset( $r['kelas'] ) ? substr( preg_replace( '/[^A-Za-z0-9]/', '', (string) $r['kelas'] ), 0, 6 ) : '';
+				$o['kelas'][ $kl ] = ( isset( $o['kelas'][ $kl ] ) ? $o['kelas'][ $kl ] : 0 ) + 1;
 				$out[ $r['spa'] ][ $t ]['mhs']++;
 				$out[ $r['spa'] ][ $t ]['aspek']  += $na;
 				$out[ $r['spa'] ][ $t ]['berkas'] += $nb;
 			}
 		}
+		unset( $o );
 		pt_spa_json( array( 'periode' => $per, 'data' => $out ) );
 	}
 

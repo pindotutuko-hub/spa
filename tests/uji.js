@@ -10,7 +10,7 @@ function server(){ // backend tiruan sesuai inc-spa.php
     const J=(o,c=200)=>({ok:c<300,status:c,json:async()=>o});
     const p=k=>u.searchParams.get(k)??(opt.body&&opt.body.get?opt.body.get(k):null);
     const kodeOk=()=>opt.headers&&opt.headers['X-PT-Nonce']||(st.pen.config.kode[p('spa')+'-'+p('kelas')]===p('kode'));
-    if(ep==='progres'){const o={};['I','II','III','IV','V','VI'].forEach(r=>o[r]={showcase:{mhs:0,aspek:0,berkas:0},akhir:{mhs:0,aspek:0,berkas:0}});Object.values(st.karya).forEach(k=>{const n=Object.values(k.files).reduce((a,x)=>a+x.length,0);if(n){o[k.spa][k.tahap==='akhir'?'akhir':'showcase'].mhs++}});return J({periode:'20261',data:o})}
+    if(ep==='progres'){const o={};['I','II','III','IV','V','VI'].forEach(r=>o[r]={showcase:{mhs:0,aspek:0,berkas:0},akhir:{mhs:0,aspek:0,berkas:0}});Object.values(st.karya).forEach(k=>{const n=Object.values(k.files).reduce((a,x)=>a+x.length,0);if(n){const x=o[k.spa][k.tahap==='akhir'?'akhir':'showcase'];x.mhs++;x.kelas=x.kelas||{};x.kelas[k.kelas]=(x.kelas[k.kelas]||0)+1;x.asp=x.asp||{};Object.entries(k.files).forEach(([a,f])=>{if(f.length)x.asp[a]=(x.asp[a]||0)+1})}});return J({periode:'20261',data:o})}
     if(ep==='roster'){const c=st.pen.config||{},ak=c.aktif||'20261';return J({aktif:ak,periode:c.periode&&c.periode[ak]?c.periode[ak]:null})}
     if(ep==='data')return J({rev:st.rev,data:st.kosong?{penilaian:[],config:[]}:st.pen,karya:st.kosong?[]:st.karya,drive:{aktif:true}});
     if(ep==='save'){const b=JSON.parse(opt.body);if(b.rev!==st.rev)return J({error:'conflict',current:{rev:st.rev,data:st.pen}},409);st.pen=b.data;st.rev++;return J({ok:true,rev:st.rev})}
@@ -60,6 +60,9 @@ const ch=(w,el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:tr
   cek(d.querySelector('#uList .th img')&&/api\/berkas\?periode=20261&tahap=showcase&spa=II&nim=23043000003/.test(d.querySelector('#uList .th img').src),'thumbnail dari api/berkas');
   await wait(200);cek(/1\/28 mhs · 4%/.test(d.getElementById('prog').textContent),'grafik progres SPA II: 1/28 mahasiswa ('+(d.getElementById('prog').textContent.match(/SPA II[^S]*/)||[''])[0]+')');
   cek(d.querySelectorAll('#prog .pr').length===6,'grafik progres untuk 6 SPA');
+  d.querySelector('#prog [data-pspa=II]').click();await wait(30);const pdt=d.querySelector('#prog .pdet');
+  cek(pdt&&/Kelas A/.test(pdt.textContent)&&pdt.querySelectorAll('.pcols > div:last-child .pl').length===14&&!/Belum mengunggah/.test(pdt.textContent),'rincian SPA II: per kelas + 14 aspek, tanpa nama untuk mahasiswa');
+  cek(/Kelas A.*1\/13/.test(pdt.querySelector('.pl').textContent),'rincian kelas A 1/13 ('+pdt.querySelector('.pl').textContent+')');
   // 3. dosen
   ({w,d,errs}=await buka({api:'https://pindotutuko.id/spa/api/',dosen:true,edit:true,admin:true,nonce:'n1',user:'Pindo',login:'/l',logout:'/o',home:'/',maxup:26214400},srv));
   await wait(50);

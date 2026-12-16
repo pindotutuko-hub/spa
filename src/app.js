@@ -1,7 +1,7 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.8.1';
+const VERSI='1.9.0';
 let MAXUP=(window.PT_SPA&&window.PT_SPA.maxup)||10*1048576;
 const mbTxt=b=>(Math.round(b/1048576*10)/10).toString().replace('.',',')+' MB';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
@@ -366,9 +366,25 @@ function setTema(t){const r=document.documentElement;if(t==='light'||t==='dark')
 $('tema').onclick=e=>{if(e.target.dataset.t)setTema(e.target.dataset.t)};
 setTema(document.documentElement.dataset.theme||'auto');
 /* ---------- grafik progres pengumpulan per SPA ---------- */
-let progData=null;
-function progLocal(per){const o={};ROMAN.forEach(r=>o[r]={showcase:{mhs:0,aspek:0,berkas:0},akhir:{mhs:0,aspek:0,berkas:0}});
-  Object.values(karya).forEach(k=>{if(!k||!o[k.spa]||(k.per||PER0)!==per)return;const t=k.tahap==='akhir'?'akhir':'showcase';let na=0,nb=0;Object.entries(obj(k.files)).forEach(([a,arr])=>{const c=(arr||[]).length;nb+=c;if(a!=='o'&&c)na++});if(nb){o[k.spa][t].mhs++;o[k.spa][t].aspek+=na;o[k.spa][t].berkas+=nb}});return o}
+let progData=null,progOpen='';
+/* Rincian saat baris SPA diklik: per kelas, per aspek, dan (khusus dosen) nama yang belum mengunggah. */
+function progDetail(r,d){
+  const KL=kelasP(aktif).filter(k=>k.spa===r),tah=akhirBuka?['showcase','akhir']:['showcase'];
+  const mini=(n,T)=>{const pc=T?Math.round(n/T*100):0;return `<span class="mb"><i style="width:${pc}%"></i></span><span class="n">${n}/${T} · ${pc}%</span>`};
+  return `<div class="pdet">`+tah.map(t=>{const x=(d[r]&&d[r][t])||{},kc=obj(x.kelas),ac=obj(x.asp),T=KL.reduce((a,k)=>a+k.mhs.length,0),L=aspek(r,t);
+    let h=`<h3>${esc(TAHAP[t])}</h3><div class="pcols"><div><h4>Per kelas</h4>`+KL.map(k=>`<div class="pl"><span>Kelas ${esc(k.kelas)} <small>${esc(k.dosen.split(',')[0])}</small></span>${mini(kc[k.kelas]||0,k.mhs.length)}</div>`).join('')+`</div>`;
+    h+=`<div><h4>Per aspek <small>(mahasiswa yang sudah mengunggah)</small></h4>`+L.map((a,i)=>`<div class="pl"><span>${String(i+1).padStart(2,'0')} ${esc(a)}</span>${mini(ac[String(i)]||0,T)}</div>`).join('')+`</div></div>`;
+    if(DOSEN_MODE){const bel=KL.map(k=>{const b=k.mhs.filter(m=>{const kk=karya[kKey(r,m[0],aktif,t)];return !(kk&&Object.values(obj(kk.files)).some(a=>(a||[]).length))});return b.length?`<p><b>Kelas ${esc(k.kelas)}</b> (${b.length}): ${b.map(m=>esc(m[1])).join(', ')}</p>`:''}).join('');
+      h+=`<details class="pbel"><summary>Belum mengunggah — khusus dosen</summary>${bel||'<p>Semua mahasiswa sudah mengunggah.</p>'}</details>`}
+    return h}).join('')+`</div>`;
+}
+function progToggle(r){progOpen=progOpen===r?'':r;renderProg()}
+['prog','prog2'].forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('click',e=>{const p=e.target.closest('[data-pspa]');if(p)progToggle(p.dataset.pspa)});
+  el.addEventListener('keydown',e=>{const p=e.target.closest('[data-pspa]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();progToggle(p.dataset.pspa)}})});
+function progLocal(per){const o={};ROMAN.forEach(r=>o[r]={showcase:{mhs:0,aspek:0,berkas:0,kelas:{},asp:{}},akhir:{mhs:0,aspek:0,berkas:0,kelas:{},asp:{}}});
+  Object.values(karya).forEach(k=>{if(!k||!o[k.spa]||(k.per||PER0)!==per)return;const t=k.tahap==='akhir'?'akhir':'showcase',x=o[k.spa][t];let na=0,nb=0;
+    Object.entries(obj(k.files)).forEach(([a,arr])=>{const c=(arr||[]).length;nb+=c;if(c){if(a!=='o')na++;x.asp[a]=(x.asp[a]||0)+1}});
+    if(nb){x.mhs++;x.aspek+=na;x.berkas+=nb;const kl=String(k.kelas||'');x.kelas[kl]=(x.kelas[kl]||0)+1}});return o}
 async function loadProg(){try{progData=CFG?obj((await api('progres?'+qs({periode:aktif}))).data):progLocal(aktif)}catch(e){progData=progLocal(aktif)}renderProg()}
 function renderProg(){
   const d=progData||progLocal(aktif),KL=kelasP(aktif);let tot=0,sud=0;
@@ -376,11 +392,11 @@ function renderProg(){
     const bar=(t,c)=>{const N=aspek(r,t).length;if(t==='akhir'&&!akhirBuka)return `<div class="pb2 ${c}"><span class="tr"></span><span class="hint" style="margin:0">belum dibuka</span></div>`;const x=(d[r]&&d[r][t])||{mhs:0,aspek:0},n=Math.min(x.mhs,T||x.mhs),pc=T?Math.round(n/T*100):0;if(t==='showcase'){tot+=T;sud+=n}
       const tip=`${TAHAP[t]} SPA ${r}: ${n} dari ${T} mahasiswa sudah mengunggah · ${x.aspek} dari ${T*N} karya aspek terkumpul (${T?Math.round(x.aspek/(T*N)*100):0}%)`;
       return `<div class="pb2 ${c}" title="${esc(tip)}" role="img" aria-label="${esc(tip)}"><span class="tr"><i style="width:${pc}%"></i></span><span>${n}/${T} mhs · ${pc}%</span></div>`};
-    return `<div class="pr"><b>SPA ${r}</b>${T?bar('showcase','s1')+bar('akhir','s2'):'<span class="hint" style="grid-row:span 2;margin:0">Tidak ada kelas pada periode ini.</span>'}</div>`}).join('');
+    return `<div class="pr${T?' prk':''}"${T?` role="button" tabindex="0" aria-expanded="${progOpen===r}" data-pspa="${r}" title="Klik untuk rincian SPA ${r}"`:''}><b>SPA ${r} <span class="pchev" aria-hidden="true">${progOpen===r?'▾':'▸'}</span></b>${T?bar('showcase','s1')+bar('akhir','s2'):'<span class="hint" style="grid-row:span 2;margin:0">Tidak ada kelas pada periode ini.</span>'}</div>`+(progOpen===r&&T?progDetail(r,d):'')}).join('');
   ['prog','prog2'].forEach(id=>{if($(id))$(id).innerHTML=html});
   ['progPer','progPer2'].forEach(id=>{if($(id))$(id).textContent='periode '+perLabel(aktif)});
   renderProgSpa();
-  $('progInfo').textContent=`Showcase: ${sud} dari ${tot} mahasiswa sudah mengunggah karya. Arahkan kursor ke batang untuk melihat jumlah karya per aspek.`;
+  $('progInfo').textContent=`Showcase: ${sud} dari ${tot} mahasiswa sudah mengunggah karya. Klik baris SPA untuk melihat rincian per kelas dan per aspek.`;
 }
 
 try{if(localStorage.getItem('spa-progNilai')==='0')$('progNilai').open=false}catch{}
