@@ -345,6 +345,11 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
     <div class="scroll"><table class="t stack" id="aksesT"></table></div>
     <p class="hint" id="aksesMsg"></p>
   </div>
+  <div class="sec card" id="tutupCard">
+    <h2>Status aplikasi <small>khusus administrator</small></h2>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="tutupApp"> Tutup sementara (mahasiswa dan dosen tidak bisa mengakses; administrator tetap bisa)</label>
+    <p class="hint" id="tutupMsg"></p>
+  </div>
   <div class="sec card" id="batasCard">
     <h2>Batas ukuran unggah karya <small>khusus administrator</small></h2>
     <div class="row" style="align-items:flex-end">
@@ -459,6 +464,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
+    <li><b>1.9.1 — 17 Desember 2026.</b> Administrator dapat menutup aplikasi sementara (Pengaturan → Status aplikasi); selama ditutup, pengunjung melihat halaman “ditutup sementara”.</li>
     <li><b>1.9.0 — 16 Desember 2026.</b> Grafik progres dapat diklik: rincian per kelas dan per aspek tiap SPA; dosen juga melihat daftar mahasiswa yang belum mengunggah.</li>
     <li><b>1.8.1 — 11 Desember 2026.</b> Ilustrasi aspek dikembalikan ke gambar garis arsitektural buatan aplikasi (contoh gambar dari Wikimedia Commons dilepas).</li>
     <li><b>1.8.0 — 11 Desember 2026.</b> Ilustrasi aspek memakai contoh gambar arsitektur nyata (HABS/Library of Congress dan arsip bersejarah, domain publik; maket CC BY-SA 4.0) dari Wikimedia Commons, lengkap dengan sumber dan lisensi.</li>
@@ -662,7 +668,7 @@ const ilus=a=>ILUS[a]||'';
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.9.0';
+const VERSI='1.9.1';
 let MAXUP=(window.PT_SPA&&window.PT_SPA.maxup)||10*1048576;
 const mbTxt=b=>(Math.round(b/1048576*10)/10).toString().replace('.',',')+' MB';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
@@ -1150,7 +1156,9 @@ function akun(){
   akun();$('versi').textContent=VERSI;
   if(!DOSEN_MODE){document.querySelectorAll('[data-dosen]').forEach(b=>b.hidden=true);document.documentElement.classList.add('mhs');$('peranJ').textContent='Form untuk mahasiswa';$('peranK').textContent='Unggah karya per aspek dengan kode kelas dari dosen pengampu. Penilaian dilakukan dosen di halaman terpisah.';show('unggah')}
   else{const h=(location.hash||'').slice(1);show(['unggah','nilai','rekap','atur','panduan'].includes(h)?h:'nilai')}
-  if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true;$('batasCard').hidden=true}else renderAkses();
+  if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true;$('batasCard').hidden=true;$('tutupCard').hidden=true}
+  else{const tm=()=>{$('tutupApp').checked=!!CFG.tutup;$('tutupMsg').textContent=CFG.tutup?'Aplikasi DITUTUP sementara: hanya administrator yang bisa membuka /spa/.':'Aplikasi terbuka untuk mahasiswa dan dosen.';$('tutupMsg').style.color=CFG.tutup?'var(--red)':'var(--ok)'};tm();
+    $('tutupApp').onchange=async()=>{try{const j=await api('tutup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tutup:$('tutupApp').checked})});CFG.tutup=j.tutup;tm()}catch(e){$('tutupMsg').textContent='Gagal: '+(e.error||'');tm()}}}else renderAkses();
   renderBatas();
   const perInit=()=>{S.per=aktif;U.per=aktif;renderPerOpts();renderDosenOpts();$('spa').value=S.spa;fillKelas();uFillKelas();pLoad();renderProg()};
   perInit();renderTahapOpts();showAsp();

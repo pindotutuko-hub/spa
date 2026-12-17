@@ -85,6 +85,20 @@ function pt_spa_route() {
 		wp_safe_redirect( home_url( '/spa/' ), 301 );
 		exit;
 	}
+	/* Ditutup sementara oleh administrator: semua pengunjung (mahasiswa, dosen) ditolak; administrator tetap bisa masuk. */
+	if ( get_option( 'pt_spa_tutup' ) && ! current_user_can( 'manage_options' ) ) {
+		$is_api = (bool) preg_match( '#^/api/#', $rest );
+		status_header( 503 );
+		header( 'Retry-After: 86400' );
+		if ( $is_api ) {
+			header( 'Content-Type: application/json; charset=utf-8' );
+			echo wp_json_encode( array( 'error' => 'Aplikasi Penilaian SPA sedang ditutup sementara.' ) );
+			exit;
+		}
+		header( 'Content-Type: text/html; charset=utf-8' );
+		echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Penilaian SPA — ditutup sementara</title><style>body{font-family:system-ui,sans-serif;background:#fffcf9;color:#2b1a13;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px}main{max-width:520px;text-align:center}h1{font-size:22px;color:#b0502a}a{color:#b0502a}</style></head><body><main><h1>Penilaian Studio Perancangan Arsitektur</h1><p>Aplikasi ini sedang <b>ditutup sementara</b>. Silakan kembali lagi nanti atau hubungi dosen pengampu.</p><p><a href="' . esc_url( home_url( '/' ) ) . '">Beranda pindotutuko.id</a></p></main></body></html>';
+		exit;
+	}
 	if ( preg_match( '#^/api/(.*)$#', $rest, $a ) ) {
 		pt_spa_api( $a[1] );
 	}
@@ -693,6 +707,16 @@ function pt_spa_api( $ep ) {
 	}
 
 	/* Administrator: atur jembatan Google Drive. */
+	/* Administrator: buka/tutup sementara aplikasi. */
+	if ( 'tutup' === $ep && 'POST' === $met ) {
+		if ( ! current_user_can( 'manage_options' ) || ! pt_spa_nonce_ok() ) {
+			pt_spa_json( array( 'error' => 'Khusus administrator.' ), 403 );
+		}
+		$in = json_decode( (string) file_get_contents( 'php://input' ), true );
+		update_option( 'pt_spa_tutup', ! empty( $in['tutup'] ) ? 1 : 0, false );
+		pt_spa_json( array( 'ok' => true, 'tutup' => (bool) get_option( 'pt_spa_tutup' ) ) );
+	}
+
 	/* Administrator: batas ukuran unggah karya per berkas (1–50 MB). */
 	if ( 'batas-set' === $ep && 'POST' === $met ) {
 		if ( ! current_user_can( 'manage_options' ) || ! pt_spa_nonce_ok() ) {
@@ -837,6 +861,7 @@ function pt_spa_index() {
 		'admin'  => current_user_can( 'manage_options' ),
 		'maxup'  => min( pt_spa_maxb(), (int) wp_max_upload_size() ),
 		'maxmb'  => pt_spa_maxmb(),
+		'tutup'  => (bool) get_option( 'pt_spa_tutup' ),
 		'maxsrv' => (int) wp_max_upload_size(),
 	);
 	$body = (string) file_get_contents( $p );

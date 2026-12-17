@@ -1,7 +1,7 @@
 
 /* ================= Penilaian SPA — mode server pindotutuko.id ================= */
 const CFG=window.PT_SPA||null;            // null = mode coba (tanpa server, data di peramban)
-const VERSI='1.9.0';
+const VERSI='1.9.1';
 let MAXUP=(window.PT_SPA&&window.PT_SPA.maxup)||10*1048576;
 const mbTxt=b=>(Math.round(b/1048576*10)/10).toString().replace('.',',')+' MB';
 const DOSEN_MODE=!!(CFG?CFG.dosen:true);
@@ -489,7 +489,9 @@ function akun(){
   akun();$('versi').textContent=VERSI;
   if(!DOSEN_MODE){document.querySelectorAll('[data-dosen]').forEach(b=>b.hidden=true);document.documentElement.classList.add('mhs');$('peranJ').textContent='Form untuk mahasiswa';$('peranK').textContent='Unggah karya per aspek dengan kode kelas dari dosen pengampu. Penilaian dilakukan dosen di halaman terpisah.';show('unggah')}
   else{const h=(location.hash||'').slice(1);show(['unggah','nilai','rekap','atur','panduan'].includes(h)?h:'nilai')}
-  if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true;$('batasCard').hidden=true}else renderAkses();
+  if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true;$('batasCard').hidden=true;$('tutupCard').hidden=true}
+  else{const tm=()=>{$('tutupApp').checked=!!CFG.tutup;$('tutupMsg').textContent=CFG.tutup?'Aplikasi DITUTUP sementara: hanya administrator yang bisa membuka /spa/.':'Aplikasi terbuka untuk mahasiswa dan dosen.';$('tutupMsg').style.color=CFG.tutup?'var(--red)':'var(--ok)'};tm();
+    $('tutupApp').onchange=async()=>{try{const j=await api('tutup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tutup:$('tutupApp').checked})});CFG.tutup=j.tutup;tm()}catch(e){$('tutupMsg').textContent='Gagal: '+(e.error||'');tm()}}}else renderAkses();
   renderBatas();
   const perInit=()=>{S.per=aktif;U.per=aktif;renderPerOpts();renderDosenOpts();$('spa').value=S.spa;fillKelas();uFillKelas();pLoad();renderProg()};
   perInit();renderTahapOpts();showAsp();
