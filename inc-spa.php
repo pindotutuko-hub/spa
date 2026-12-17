@@ -73,6 +73,11 @@ function pt_spa_route() {
 		return;
 	}
 	$rest = isset( $m[2] ) ? $m[2] : '';
+	/* Ditutup sementara oleh administrator: bagi selain administrator, /spa/ (termasuk API dan alamat lama)
+	   tidak ditangani sama sekali sehingga WordPress menampilkan halaman 404 biasa, seolah aplikasi tidak ada. */
+	if ( get_option( 'pt_spa_tutup' ) && ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
 	if ( ! empty( $m[1] ) ) { /* alamat lama */
 		$q = isset( $_SERVER['QUERY_STRING'] ) && '' !== $_SERVER['QUERY_STRING'] ? '?' . wp_unslash( $_SERVER['QUERY_STRING'] ) : ''; // phpcs:ignore
 		wp_safe_redirect( home_url( '/spa' . ( '' === $rest ? '/' : $rest ) ) . $q, preg_match( '#^/api/#', $rest ) ? 307 : 301 );
@@ -83,20 +88,6 @@ function pt_spa_route() {
 	header( 'Cache-Control: no-store, private' );
 	if ( '' === $rest ) {
 		wp_safe_redirect( home_url( '/spa/' ), 301 );
-		exit;
-	}
-	/* Ditutup sementara oleh administrator: semua pengunjung (mahasiswa, dosen) ditolak; administrator tetap bisa masuk. */
-	if ( get_option( 'pt_spa_tutup' ) && ! current_user_can( 'manage_options' ) ) {
-		$is_api = (bool) preg_match( '#^/api/#', $rest );
-		status_header( 503 );
-		header( 'Retry-After: 86400' );
-		if ( $is_api ) {
-			header( 'Content-Type: application/json; charset=utf-8' );
-			echo wp_json_encode( array( 'error' => 'Aplikasi Penilaian SPA sedang ditutup sementara.' ) );
-			exit;
-		}
-		header( 'Content-Type: text/html; charset=utf-8' );
-		echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Penilaian SPA — ditutup sementara</title><style>body{font-family:system-ui,sans-serif;background:#fffcf9;color:#2b1a13;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px}main{max-width:520px;text-align:center}h1{font-size:22px;color:#b0502a}a{color:#b0502a}</style></head><body><main><h1>Penilaian Studio Perancangan Arsitektur</h1><p>Aplikasi ini sedang <b>ditutup sementara</b>. Silakan kembali lagi nanti atau hubungi dosen pengampu.</p><p><a href="' . esc_url( home_url( '/' ) ) . '">Beranda pindotutuko.id</a></p></main></body></html>';
 		exit;
 	}
 	if ( preg_match( '#^/api/(.*)$#', $rest, $a ) ) {

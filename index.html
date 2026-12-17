@@ -464,7 +464,7 @@ table.t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <p class="n">Tutuko, P. (2026). <i>Penilaian Studio Perancangan Arsitektur</i> (Versi <span id="versi"></span>) [Aplikasi web]. Program Studi Arsitektur, Universitas Merdeka Malang. https://pindotutuko.id/spa/</p>
   <h2>Riwayat versi</h2>
   <ul>
-    <li><b>1.9.1 — 17 Desember 2026.</b> Administrator dapat menutup aplikasi sementara (Pengaturan → Status aplikasi); selama ditutup, pengunjung melihat halaman “ditutup sementara”.</li>
+    <li><b>1.9.1 — 17 Desember 2026.</b> Administrator dapat menutup aplikasi sementara (Pengaturan → Status aplikasi); selama ditutup, alamat /spa/ tampil sebagai halaman 404 biasa (seolah tidak ada) bagi selain administrator.</li>
     <li><b>1.9.0 — 16 Desember 2026.</b> Grafik progres dapat diklik: rincian per kelas dan per aspek tiap SPA; dosen juga melihat daftar mahasiswa yang belum mengunggah.</li>
     <li><b>1.8.1 — 11 Desember 2026.</b> Ilustrasi aspek dikembalikan ke gambar garis arsitektural buatan aplikasi (contoh gambar dari Wikimedia Commons dilepas).</li>
     <li><b>1.8.0 — 11 Desember 2026.</b> Ilustrasi aspek memakai contoh gambar arsitektur nyata (HABS/Library of Congress dan arsip bersejarah, domain publik; maket CC BY-SA 4.0) dari Wikimedia Commons, lengkap dengan sumber dan lisensi.</li>
@@ -1157,7 +1157,7 @@ function akun(){
   if(!DOSEN_MODE){document.querySelectorAll('[data-dosen]').forEach(b=>b.hidden=true);document.documentElement.classList.add('mhs');$('peranJ').textContent='Form untuk mahasiswa';$('peranK').textContent='Unggah karya per aspek dengan kode kelas dari dosen pengampu. Penilaian dilakukan dosen di halaman terpisah.';show('unggah')}
   else{const h=(location.hash||'').slice(1);show(['unggah','nilai','rekap','atur','panduan'].includes(h)?h:'nilai')}
   if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true;$('batasCard').hidden=true;$('tutupCard').hidden=true}
-  else{const tm=()=>{$('tutupApp').checked=!!CFG.tutup;$('tutupMsg').textContent=CFG.tutup?'Aplikasi DITUTUP sementara: hanya administrator yang bisa membuka /spa/.':'Aplikasi terbuka untuk mahasiswa dan dosen.';$('tutupMsg').style.color=CFG.tutup?'var(--red)':'var(--ok)'};tm();
+  else{const tm=()=>{$('tutupApp').checked=!!CFG.tutup;$('tutupMsg').textContent=CFG.tutup?'Aplikasi DITUTUP sementara: bagi selain administrator, /spa/ tampil sebagai halaman 404 (seolah tidak ada).':'Aplikasi terbuka untuk mahasiswa dan dosen.';$('tutupMsg').style.color=CFG.tutup?'var(--red)':'var(--ok)'};tm();
     $('tutupApp').onchange=async()=>{try{const j=await api('tutup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tutup:$('tutupApp').checked})});CFG.tutup=j.tutup;tm()}catch(e){$('tutupMsg').textContent='Gagal: '+(e.error||'');tm()}};renderAkses()}
   renderBatas();
   const perInit=()=>{S.per=aktif;U.per=aktif;renderPerOpts();renderDosenOpts();$('spa').value=S.spa;fillKelas();uFillKelas();pLoad();renderProg()};
