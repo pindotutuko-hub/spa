@@ -491,7 +491,7 @@ function akun(){
   else{const h=(location.hash||'').slice(1);show(['unggah','nilai','rekap','atur','panduan'].includes(h)?h:'nilai')}
   if(!(CFG&&CFG.admin)){$('drvCard').hidden=true;$('aksesCard').hidden=true;$('batasCard').hidden=true;$('tutupCard').hidden=true}
   else{const tm=()=>{$('tutupApp').checked=!!CFG.tutup;$('tutupMsg').textContent=CFG.tutup?'Aplikasi DITUTUP sementara: hanya administrator yang bisa membuka /spa/.':'Aplikasi terbuka untuk mahasiswa dan dosen.';$('tutupMsg').style.color=CFG.tutup?'var(--red)':'var(--ok)'};tm();
-    $('tutupApp').onchange=async()=>{try{const j=await api('tutup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tutup:$('tutupApp').checked})});CFG.tutup=j.tutup;tm()}catch(e){$('tutupMsg').textContent='Gagal: '+(e.error||'');tm()}}}else renderAkses();
+    $('tutupApp').onchange=async()=>{try{const j=await api('tutup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tutup:$('tutupApp').checked})});CFG.tutup=j.tutup;tm()}catch(e){$('tutupMsg').textContent='Gagal: '+(e.error||'');tm()}};renderAkses()}
   renderBatas();
   const perInit=()=>{S.per=aktif;U.per=aktif;renderPerOpts();renderDosenOpts();$('spa').value=S.spa;fillKelas();uFillKelas();pLoad();renderProg()};
   perInit();renderTahapOpts();showAsp();
